@@ -63,31 +63,125 @@
     <div class="flex flex-col lg:flex-row gap-5 items-stretch">
       <!-- LEFT / CENTER STAGE (65%) -->
       <section class="w-full lg:w-[65%] flex flex-col gap-4">
-        <div class="relative">
-          <app-puppet-stage
-            [activeCue]="activeCue()"
-            [isSpeaking]="speech.isSpeaking()"
-            [isThinking]="isStreaming()"
-          ></app-puppet-stage>
+        <!-- Stage View Mode Bar (PiP vs Split Screen + Minimize Camera) -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+          <div class="flex items-center gap-1.5 text-xs text-[#C8A4B4]">
+            <span>Stage View:</span>
+            <button
+              type="button"
+              (click)="stageLayoutMode.set('pip')"
+              class="px-2.5 py-1 rounded-lg border text-[11px] font-medium transition"
+              [ngClass]="
+                stageLayoutMode() === 'pip'
+                  ? 'bg-[#F59E0B] text-[#240C14] border-[#F59E0B] font-semibold'
+                  : 'bg-[#38121E] text-[#FCE7F3] border-[#D49A3A]/35 hover:border-[#F59E0B]'
+              "
+            >
+              ⧉ PiP Overlay
+            </button>
+            <button
+              type="button"
+              (click)="stageLayoutMode.set('split'); pipMinimized.set(false)"
+              class="px-2.5 py-1 rounded-lg border text-[11px] font-medium transition"
+              [ngClass]="
+                stageLayoutMode() === 'split'
+                  ? 'bg-[#F59E0B] text-[#240C14] border-[#F59E0B] font-semibold'
+                  : 'bg-[#38121E] text-[#FCE7F3] border-[#D49A3A]/35 hover:border-[#F59E0B]'
+              "
+            >
+              ◧ Split Screen
+            </button>
+          </div>
 
-          <!-- Floating PiP Box (Bottom-Left): Webcam + MediaPipe 60 FPS Skeleton Overlay -->
+          @if (stageLayoutMode() === 'pip') {
+            <button
+              type="button"
+              (click)="togglePipMinimized()"
+              class="px-2.5 py-1 rounded-lg border border-[#D49A3A]/45 bg-[#38121E] hover:bg-[#4A1828] text-[11px] text-[#FCE7F3] transition"
+            >
+              {{ pipMinimized() ? '+ Expand MediaPipe' : '— Minimize MediaPipe' }}
+            </button>
+          }
+        </div>
+
+        <!-- Stage + MediaPipe Wrapper (Single DOM Container for Seamless PiP <-> Split Switch) -->
+        <div
+          [ngClass]="
+            stageLayoutMode() === 'split'
+              ? 'grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch'
+              : 'relative'
+          "
+        >
+          <div [ngClass]="stageLayoutMode() === 'split' ? 'md:col-span-8' : ''">
+            <app-puppet-stage
+              [activeCue]="activeCue()"
+              [isSpeaking]="speech.isSpeaking()"
+              [isThinking]="isStreaming()"
+              [isListening]="speech.isListening()"
+              [isMusicPlaying]="folkAudio.isPlaying()"
+              [songTitle]="folkAudio.currentTrackTitle()"
+              [beatEnergy]="folkAudio.beatEnergy()"
+              [trebleEnergy]="folkAudio.trebleEnergy()"
+            ></app-puppet-stage>
+          </div>
+
+          <!-- MediaPipe Hands Box: Either Floating PiP (Minimizable) OR Dedicated Split Screen Panel -->
           <div
-            class="absolute left-3.5 bottom-3.5 z-30 w-52 sm:w-60 rounded-xl overflow-hidden jaipur-glass-elevated shadow-card"
+            class="rounded-xl overflow-hidden jaipur-glass-elevated shadow-card flex flex-col justify-between transition-all"
+            [ngClass]="
+              stageLayoutMode() === 'split'
+                ? 'md:col-span-4 h-full min-h-[280px]'
+                : pipMinimized()
+                  ? 'absolute left-3.5 bottom-3.5 z-30 w-auto'
+                  : 'absolute left-3.5 bottom-3.5 z-30 w-52 sm:w-60'
+            "
           >
-            <div class="flex items-center justify-between px-2.5 py-1.5 border-b border-[#D49A3A]/30 text-[11px]">
+            <!-- Header -->
+            <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 border-b border-[#D49A3A]/30 text-[11px]">
               <div class="flex items-center gap-1.5">
                 <span
                   class="w-2 h-2 rounded-full"
                   [ngClass]="handTracking.cameraActive() ? 'bg-emerald-400 animate-pulse' : 'bg-[#C8A4B4]/50'"
                 ></span>
-                <span class="font-medium text-[#FFFDF9]">MediaPipe Hands</span>
+                <span class="font-medium text-[#FFFDF9] whitespace-nowrap">MediaPipe Hands</span>
               </div>
-              <span class="tabular-metric text-[#F59E0B]">
-                {{ handTracking.cameraActive() ? handTracking.fps() + ' FPS' : 'Preview' }}
-              </span>
+
+              <div class="flex items-center gap-1.5">
+                <span class="tabular-metric text-[#F59E0B] whitespace-nowrap">
+                  {{ handTracking.cameraActive() ? handTracking.fps() + ' FPS' : 'Preview' }}
+                </span>
+                <button
+                  type="button"
+                  (click)="toggleStageLayout()"
+                  class="px-1.5 py-0.5 rounded bg-[#240C14]/80 border border-[#D49A3A]/35 text-[10px] text-[#FCE7F3] hover:border-[#F59E0B]"
+                  [title]="stageLayoutMode() === 'split' ? 'Switch to PiP' : 'Split Screen'"
+                >
+                  {{ stageLayoutMode() === 'split' ? '⧉' : '◧' }}
+                </button>
+                @if (stageLayoutMode() === 'pip') {
+                  <button
+                    type="button"
+                    (click)="togglePipMinimized()"
+                    class="px-1.5 py-0.5 rounded bg-[#240C14]/80 border border-[#D49A3A]/35 text-[10px] text-[#FCE7F3] hover:border-[#F59E0B]"
+                    [title]="pipMinimized() ? 'Expand' : 'Minimize'"
+                  >
+                    {{ pipMinimized() ? '+' : '—' }}
+                  </button>
+                }
+              </div>
             </div>
 
-            <div class="relative h-32 bg-[#1A070D] flex items-center justify-center overflow-hidden">
+            <!-- Video & 60 FPS Skeleton Overlay (Kept Mounted When Minimized So Stream Never Drops) -->
+            <div
+              class="relative bg-[#1A070D] flex items-center justify-center overflow-hidden"
+              [ngClass]="
+                stageLayoutMode() === 'split'
+                  ? 'flex-1 min-h-[260px]'
+                  : pipMinimized()
+                    ? 'hidden'
+                    : 'h-32'
+              "
+            >
               <!-- Mirrored Webcam Video -->
               <video
                 #webcamVideo
@@ -128,11 +222,21 @@
               }
             </div>
 
+            <!-- Gesture Quick Legend in Split Mode -->
+            @if (stageLayoutMode() === 'split') {
+              <div class="px-3 py-2 bg-[#240C14]/70 border-t border-[#D49A3A]/25 text-[11px] text-[#C8A4B4] space-y-1">
+                <p class="text-[#F59E0B] font-semibold">Finger Cues (60 FPS):</p>
+                <p>🙏 2 Hands / Fist = Namaste • ✋ 4 Fingers = Wave</p>
+                <p>☝️ 1 Finger = Spin • ✌️ 2 Fingers = Folk Dance</p>
+              </div>
+            }
+
+            <!-- Camera Toggle Button -->
             <div class="px-2.5 py-1.5 flex items-center justify-between gap-2 bg-[#240C14]/75 border-t border-[#D49A3A]/25">
               <button
                 type="button"
                 (click)="toggleCamera()"
-                class="w-full py-1 rounded-md text-[11px] font-semibold transition"
+                class="w-full py-1 px-2.5 rounded-md text-[11px] font-semibold transition whitespace-nowrap"
                 [ngClass]="
                   handTracking.cameraActive()
                     ? 'bg-rose-900/70 hover:bg-rose-800 text-[#FCE7F3] border border-rose-400/30'
@@ -153,6 +257,67 @@
           <p class="text-xs sm:text-sm text-[#FDE68A] mt-0.5">
             AI हार्दिक सरल हिंदी में जयपुर के हवा महल, कठपुतली कला और हमारी प्राचीन विरासत की कहानी सुनाता है।
           </p>
+        </div>
+
+        <!-- Rajasthani Folk Song & Beat-Synced Puppet Dance Player -->
+        <div class="jaipur-glass rounded-xl p-3.5 border border-[#D49A3A]/45 space-y-2.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <p class="text-xs uppercase tracking-wider text-[#F59E0B] font-semibold">
+                🎵 Song & Beat-Synced Puppet Dance
+              </p>
+              <p class="text-[11px] text-[#C8A4B4]">
+                {{ folkAudio.isPlaying() ? 'Playing: ' + folkAudio.currentTrackTitle() : 'Play a Rajasthani folk song or upload your own MP3 — puppets dance to the beat!' }}
+              </p>
+            </div>
+
+            @if (folkAudio.isPlaying()) {
+              <div class="flex items-center gap-2 shrink-0">
+                <div class="w-24 h-2 rounded-full bg-[#240C14] overflow-hidden border border-[#D49A3A]/40">
+                  <div
+                    class="h-full bg-gradient-to-r from-[#D97706] to-[#FDE68A] transition-all duration-75"
+                    [style.width.%]="folkAudio.beatEnergy() * 100"
+                  ></div>
+                </div>
+                <button
+                  type="button"
+                  (click)="folkAudio.stop()"
+                  class="px-2.5 py-1 rounded-lg bg-rose-900/80 border border-rose-400/45 text-[11px] font-semibold text-rose-100 hover:bg-rose-800"
+                >
+                  ⏹ Stop
+                </button>
+              </div>
+            }
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            @for (t of folkAudio.tracks; track t.id) {
+              <button
+                type="button"
+                (click)="folkAudio.playPresetTrack(t.id)"
+                class="px-3 py-1.5 rounded-lg border text-xs font-medium transition"
+                [ngClass]="
+                  folkAudio.activeTrackId() === t.id
+                    ? 'bg-[#F59E0B] text-[#240C14] border-[#F59E0B] font-semibold shadow-gold'
+                    : 'bg-[#4A1828]/80 text-[#FFFDF9] border-[#D49A3A]/45 hover:border-[#F59E0B]'
+                "
+              >
+                {{ folkAudio.activeTrackId() === t.id ? '⏸' : '▶' }} {{ t.titleHi }}
+              </button>
+            }
+
+            <label
+              class="px-3 py-1.5 rounded-lg border border-[#D49A3A]/50 bg-[#38121E] hover:bg-[#4A1828] text-xs font-medium text-[#FCE7F3] cursor-pointer transition"
+            >
+              📂 Play Own Song
+              <input
+                type="file"
+                accept="audio/*"
+                class="hidden"
+                (change)="onSongFileSelected($event)"
+              />
+            </label>
+          </div>
         </div>
 
         <!-- Simulate Gestures Bar -->

@@ -103,23 +103,22 @@ import { GestureCue } from "../../models/api.models";
         </g>
 
         <!-- Traditional Crimson Kathputli Theatre Curtains -->
-        <path d="M58,100 Q112,240 82,428 L58,428 Z" fill="url(#velvetCurtainL)" stroke="#D49A3A" stroke-opacity="0.45" />
-        <path d="M842,100 Q788,240 818,428 L842,428 Z" fill="url(#velvetCurtainL)" stroke="#D49A3A" stroke-opacity="0.45" />
+        <path d="M58,100 Q112,230 82,398 L58,398 Z" fill="url(#velvetCurtainL)" stroke="#D49A3A" stroke-opacity="0.45" />
+        <path d="M842,100 Q788,230 818,398 L842,398 Z" fill="url(#velvetCurtainL)" stroke="#D49A3A" stroke-opacity="0.45" />
 
-        <!-- Courtyard Makrana Marble Stage Floor & Takht -->
-        <path d="M40,425 L860,425 L900,540 L0,540 Z" fill="#320F1B" stroke="#D49A3A" stroke-opacity="0.45" />
-        <ellipse cx="450" cy="450" rx="295" ry="28" fill="#F59E0B" fill-opacity="0.12" />
-        <ellipse cx="325" cy="456" rx="68" ry="12" fill="#120409" opacity="0.65" />
-        <ellipse cx="575" cy="456" rx="74" ry="12" fill="#120409" opacity="0.65" />
+        <!-- Courtyard Makrana Marble Stage Floor & Carpeted Earth Takht -->
+        <path d="M40,395 L860,395 L900,540 L0,540 Z" fill="#320F1B" stroke="#D49A3A" stroke-opacity="0.5" />
+        <path d="M120,410 L780,410 L820,528 L80,528 Z" fill="#3D1321" stroke="#F59E0B" stroke-opacity="0.25" stroke-width="1.2" />
+        <ellipse cx="450" cy="442" rx="310" ry="34" fill="#F59E0B" fill-opacity="0.14" />
 
-        <!-- Glowing Brass Diya Lamps -->
-        <g transform="translate(155,418)">
+        <!-- Glowing Brass Diya Lamps Resting on Stage Floor -->
+        <g transform="translate(145,392)">
           <path d="M-12,6 Q0,16 12,6 Z" fill="#D97706" />
-          <path d="M0,-8 Q6,0 0,6 Q-6,0 0,-8 Z" fill="#F59E0B" />
+          <path d="M0,-8 Q6,0 0,6 Q-6,0 0,-8 Z" fill="#F59E0B" class="diya-flicker" />
         </g>
-        <g transform="translate(745,418)">
+        <g transform="translate(755,392)">
           <path d="M-12,6 Q0,16 12,6 Z" fill="#D97706" />
-          <path d="M0,-8 Q6,0 0,6 Q-6,0 0,-8 Z" fill="#F59E0B" />
+          <path d="M0,-8 Q6,0 0,6 Q-6,0 0,-8 Z" fill="#F59E0B" class="diya-flicker" />
         </g>
 
         <!-- Ornate Makrana Marble & Gold Torana Arch Frame -->
@@ -146,7 +145,11 @@ import { GestureCue } from "../../models/api.models";
         >
           <span
             class="w-2 h-2 rounded-full"
-            [ngClass]="isSpeaking || isThinking ? 'bg-[#F59E0B] animate-ping' : 'bg-emerald-400'"
+            [ngClass]="
+              isMusicPlaying || isSpeaking || isThinking || isListening
+                ? 'bg-[#F59E0B] animate-ping'
+                : 'bg-emerald-400'
+            "
           ></span>
           <span>Jaipur Rangmanch</span>
           <span class="text-[#D49A3A]">•</span>
@@ -160,27 +163,43 @@ import { GestureCue } from "../../models/api.models";
         </div>
       </div>
 
-      <!-- Two Authentic Rajasthani Kathputlis with Hands Bound by Twisted Rassi (रस्सी) -->
-      <div class="relative z-10 flex items-center justify-center gap-4 sm:gap-14 h-[385px] md:h-[430px] px-4">
+      <!-- Two Authentic Rajasthani Kathputlis Standing & Dancing on the Makrana Stage Earth -->
+      <div class="relative z-10 flex items-end justify-center gap-4 sm:gap-14 h-[418px] md:h-[472px] pb-3 md:pb-4 px-4">
         <!-- KATHPUTLI 1: Leheriya Sutradhar -->
         <div class="flex flex-col items-center">
           <svg
-            viewBox="0 0 210 340"
-            class="w-44 sm:w-52 h-76 sm:h-[330px] overflow-visible"
+            viewBox="0 0 210 330"
+            class="w-44 sm:w-52 h-[335px] md:h-[385px] overflow-visible"
             filter="url(#puppetShadow)"
-            [ngClass]="puppetAnimationClass"
           >
-            <!-- Wooden Sutradhar Control Crossbar (Kattha) & Rassi Loops -->
-            <line x1="22" y1="6" x2="182" y2="6" stroke="#78350F" stroke-width="5.5" stroke-linecap="round" />
-            <line x1="22" y1="6" x2="182" y2="6" stroke="#D49A3A" stroke-width="2" stroke-linecap="round" />
-            <!-- Crossbar Rassi Knot Wraps -->
-            <g fill="#FDE68A" stroke="#78350F" stroke-width="0.8">
-              <rect x="33" y="2" width="6" height="8" rx="2" />
-              <rect x="65" y="2" width="6" height="8" rx="2" />
-              <rect x="99" y="2" width="6" height="8" rx="2" />
-              <rect x="133" y="2" width="6" height="8" rx="2" />
-              <rect x="165" y="2" width="6" height="8" rx="2" />
+            <!-- Ground-Planted Shadow on Stage Floor (Stays on Earth When Puppet Jumps) -->
+            <ellipse
+              cx="102"
+              cy="310"
+              rx="58"
+              ry="10"
+              fill="#110308"
+              opacity="0.72"
+              [ngClass]="isJumping ? 'shadow-jump-active' : ''"
+            />
+
+            <!-- Wooden Sutradhar Control Crossbar (Kattha) Tilting Above -->
+            <g [ngClass]="isMusicPlaying || activeCue === 'folk-dance' ? 'crossbar-dance-active' : ''">
+              <line x1="22" y1="6" x2="182" y2="6" stroke="#78350F" stroke-width="5.5" stroke-linecap="round" />
+              <line x1="22" y1="6" x2="182" y2="6" stroke="#D49A3A" stroke-width="2" stroke-linecap="round" />
+              <g fill="#FDE68A" stroke="#78350F" stroke-width="0.8">
+                <rect x="33" y="2" width="6" height="8" rx="2" />
+                <rect x="65" y="2" width="6" height="8" rx="2" />
+                <rect x="99" y="2" width="6" height="8" rx="2" />
+                <rect x="133" y="2" width="6" height="8" rx="2" />
+                <rect x="165" y="2" width="6" height="8" rx="2" />
+              </g>
             </g>
+
+            <!-- Music Beat Wrapper (Only Puppet Body Jumps Off Earth) -->
+            <g [style.transform]="maleBeatTransform" style="transform-origin: 102px 305px;">
+            <!-- Jumping / Dancing Puppet Body + Rassi Strings -->
+            <g [ngClass]="puppetAnimationClass">
 
             <!-- Visible Twisted Cotton Rassi (रस्सी) Strings to Head, Shoulders & Wrists -->
             <g stroke-linecap="round">
@@ -190,46 +209,53 @@ import { GestureCue } from "../../models/api.models";
               <!-- Shoulder rassi -->
               <line x1="68" y1="8" x2="72" y2="128" stroke="#E7D3AE" stroke-width="1.8" />
               <line x1="136" y1="8" x2="132" y2="128" stroke="#E7D3AE" stroke-width="1.8" />
-              <!-- Left Hand Wrist Rassi (Clearly Bound to Hand!) -->
-              <line
-                x1="36"
-                y1="8"
-                [attr.x2]="activeCue === 'namaste' ? 91 : 44"
-                [attr.y2]="activeCue === 'namaste' ? 148 : 164"
-                stroke="#F5E6C8"
-                stroke-width="2.3"
-              />
-              <line
-                x1="36"
-                y1="8"
-                [attr.x2]="activeCue === 'namaste' ? 91 : 44"
-                [attr.y2]="activeCue === 'namaste' ? 148 : 164"
-                stroke="#92400E"
-                stroke-width="1.4"
-                stroke-dasharray="4 3"
-              />
-              <!-- Right Hand Wrist Rassi (Clearly Bound to Hand!) -->
-              <line
-                x1="168"
-                y1="8"
-                [attr.x2]="activeCue === 'namaste' ? 113 : 160"
-                [attr.y2]="activeCue === 'namaste' ? 148 : 164"
-                stroke="#F5E6C8"
-                stroke-width="2.3"
-              />
-              <line
-                x1="168"
-                y1="8"
-                [attr.x2]="activeCue === 'namaste' ? 113 : 160"
-                [attr.y2]="activeCue === 'namaste' ? 148 : 164"
-                stroke="#92400E"
-                stroke-width="1.4"
-                stroke-dasharray="4 3"
-              />
+              <!-- Left Hand Wrist Rassi (Animated with Rassi Pull!) -->
+              <g [ngClass]="isArmsAnimating ? 'rassi-pull-left' : ''">
+                <line
+                  x1="36"
+                  y1="8"
+                  [attr.x2]="activeCue === 'namaste' ? 91 : 44"
+                  [attr.y2]="activeCue === 'namaste' ? 148 : 164"
+                  stroke="#F5E6C8"
+                  stroke-width="2.3"
+                />
+                <line
+                  x1="36"
+                  y1="8"
+                  [attr.x2]="activeCue === 'namaste' ? 91 : 44"
+                  [attr.y2]="activeCue === 'namaste' ? 148 : 164"
+                  stroke="#92400E"
+                  stroke-width="1.4"
+                  stroke-dasharray="4 3"
+                />
+              </g>
+              <!-- Right Hand Wrist Rassi (Animated with Rassi Pull!) -->
+              <g [ngClass]="isArmsAnimating ? 'rassi-pull-right' : ''">
+                <line
+                  x1="168"
+                  y1="8"
+                  [attr.x2]="activeCue === 'namaste' ? 113 : 160"
+                  [attr.y2]="activeCue === 'namaste' ? 148 : 164"
+                  stroke="#F5E6C8"
+                  stroke-width="2.3"
+                />
+                <line
+                  x1="168"
+                  y1="8"
+                  [attr.x2]="activeCue === 'namaste' ? 113 : 160"
+                  [attr.y2]="activeCue === 'namaste' ? 148 : 164"
+                  stroke="#92400E"
+                  stroke-width="1.4"
+                  stroke-dasharray="4 3"
+                />
+              </g>
             </g>
 
             <!-- Flowing Pleated Rajasthani Jama Skirt (Authentic Legless Kathputli) -->
-            <g [ngClass]="activeCue === 'folk-dance' || activeCue === 'spin' ? 'skirt-flare-active' : ''">
+            <g
+              [ngClass]="isMusicPlaying || activeCue === 'folk-dance' || activeCue === 'spin' ? 'skirt-flare-active' : ''"
+              [style.transform]="skirtBeatTransform"
+            >
               <path d="M72,175 L132,175 L156,294 Q102,308 48,294 Z" fill="url(#jamaSkirtGrad)" stroke="#F59E0B" stroke-width="2" />
               <g stroke="#4A081A" stroke-opacity="0.68" stroke-width="2">
                 <line x1="82" y1="178" x2="66" y2="294" />
@@ -261,46 +287,78 @@ import { GestureCue } from "../../models/api.models";
             <rect x="66" y="168" width="72" height="11" rx="3" fill="#F59E0B" stroke="#78350F" stroke-width="1" />
             <path d="M118,176 L132,216 L121,219 L111,179 Z" fill="#D97706" stroke="#FDE68A" stroke-width="1" />
 
-            <!-- Stuffed Cloth Left Arm + Rassi Wrist Knot + Carved Paddle Hand -->
-            <g [ngClass]="activeCue === 'wave' || activeCue === 'folk-dance' ? 'arm-wave-active' : ''">
+            <!-- Articulated Left Arm (Upper Arm + Loose Cloth Elbow + Rassi Wrist Knot + Hand) -->
+            <g
+              [ngClass]="
+                isMusicPlaying || activeCue === 'wave' || activeCue === 'folk-dance'
+                  ? 'arm-wave-active'
+                  : isSpeaking
+                    ? 'arm-speak-left'
+                    : ''
+              "
+            >
               <path
-                [attr.d]="activeCue === 'namaste' ? 'M72,132 Q62,156 91,148' : 'M72,132 Q46,148 44,164'"
+                [attr.d]="activeCue === 'namaste' ? 'M72,132 L63,146' : 'M72,132 L54,150'"
                 fill="none"
                 stroke="#B45309"
                 stroke-width="12"
                 stroke-linecap="round"
               />
-              <path
-                [attr.d]="activeCue === 'namaste' ? 'M72,132 Q62,156 91,148' : 'M72,132 Q46,148 44,164'"
-                fill="none"
-                stroke="#FDE68A"
-                stroke-width="2"
-                stroke-dasharray="3 4"
-              />
-              <!-- Stuffed Kathputli Hand -->
-              <ellipse [attr.cx]="activeCue === 'namaste' ? 94 : 43" [attr.cy]="activeCue === 'namaste' ? 149 : 171" rx="5.5" ry="7.5" fill="url(#woodFaceMale)" stroke="#6B2C11" stroke-width="1.2" />
-              <!-- Tied Rassi Wrist Knot Wrap -->
-              <rect [attr.x]="activeCue === 'namaste' ? 88 : 39" [attr.y]="activeCue === 'namaste' ? 145 : 161" width="9" height="4.5" rx="2" fill="#F5E6C8" stroke="#92400E" stroke-width="1.1" />
+              <g [ngClass]="isArmsAnimating && activeCue !== 'namaste' ? 'elbow-whip-left' : ''">
+                <path
+                  [attr.d]="activeCue === 'namaste' ? 'M63,146 Q74,155 91,148' : 'M54,150 L44,164'"
+                  fill="none"
+                  stroke="#B45309"
+                  stroke-width="10.5"
+                  stroke-linecap="round"
+                />
+                <path
+                  [attr.d]="activeCue === 'namaste' ? 'M63,146 Q74,155 91,148' : 'M54,150 L44,164'"
+                  fill="none"
+                  stroke="#FDE68A"
+                  stroke-width="2"
+                  stroke-dasharray="3 4"
+                />
+                <ellipse [attr.cx]="activeCue === 'namaste' ? 94 : 43" [attr.cy]="activeCue === 'namaste' ? 149 : 171" rx="5.5" ry="7.5" fill="url(#woodFaceMale)" stroke="#6B2C11" stroke-width="1.2" />
+                <rect [attr.x]="activeCue === 'namaste' ? 88 : 39" [attr.y]="activeCue === 'namaste' ? 145 : 161" width="9" height="4.5" rx="2" fill="#F5E6C8" stroke="#92400E" stroke-width="1.1" />
+              </g>
             </g>
 
-            <!-- Stuffed Cloth Right Arm + Rassi Wrist Knot + Carved Paddle Hand -->
-            <g [ngClass]="activeCue === 'folk-dance' ? 'arm-dance-right' : ''">
+            <!-- Articulated Right Arm (Upper Arm + Loose Cloth Elbow + Rassi Wrist Knot + Hand) -->
+            <g
+              [ngClass]="
+                isMusicPlaying || activeCue === 'folk-dance'
+                  ? 'arm-dance-right'
+                  : isSpeaking
+                    ? 'arm-speak-right'
+                    : ''
+              "
+            >
               <path
-                [attr.d]="activeCue === 'namaste' ? 'M132,132 Q142,156 113,148' : 'M132,132 Q158,148 160,164'"
+                [attr.d]="activeCue === 'namaste' ? 'M132,132 L141,146' : 'M132,132 L150,150'"
                 fill="none"
                 stroke="#B45309"
                 stroke-width="12"
                 stroke-linecap="round"
               />
-              <path
-                [attr.d]="activeCue === 'namaste' ? 'M132,132 Q142,156 113,148' : 'M132,132 Q158,148 160,164'"
-                fill="none"
-                stroke="#FDE68A"
-                stroke-width="2"
-                stroke-dasharray="3 4"
-              />
-              <ellipse [attr.cx]="activeCue === 'namaste' ? 110 : 161" [attr.cy]="activeCue === 'namaste' ? 149 : 171" rx="5.5" ry="7.5" fill="url(#woodFaceMale)" stroke="#6B2C11" stroke-width="1.2" />
-              <rect [attr.x]="activeCue === 'namaste' ? 107 : 156" [attr.y]="activeCue === 'namaste' ? 145 : 161" width="9" height="4.5" rx="2" fill="#F5E6C8" stroke="#92400E" stroke-width="1.1" />
+              <g [ngClass]="isArmsAnimating && activeCue !== 'namaste' ? 'elbow-whip-right' : ''">
+                <path
+                  [attr.d]="activeCue === 'namaste' ? 'M141,146 Q130,155 113,148' : 'M150,150 L160,164'"
+                  fill="none"
+                  stroke="#B45309"
+                  stroke-width="10.5"
+                  stroke-linecap="round"
+                />
+                <path
+                  [attr.d]="activeCue === 'namaste' ? 'M141,146 Q130,155 113,148' : 'M150,150 L160,164'"
+                  fill="none"
+                  stroke="#FDE68A"
+                  stroke-width="2"
+                  stroke-dasharray="3 4"
+                />
+                <ellipse [attr.cx]="activeCue === 'namaste' ? 110 : 161" [attr.cy]="activeCue === 'namaste' ? 149 : 171" rx="5.5" ry="7.5" fill="url(#woodFaceMale)" stroke="#6B2C11" stroke-width="1.2" />
+                <rect [attr.x]="activeCue === 'namaste' ? 107 : 156" [attr.y]="activeCue === 'namaste' ? 145 : 161" width="9" height="4.5" rx="2" fill="#F5E6C8" stroke="#92400E" stroke-width="1.1" />
+              </g>
             </g>
 
             <!-- Hand-Carved Lacquered Wooden Head -->
@@ -329,7 +387,10 @@ import { GestureCue } from "../../models/api.models";
               <path d="M83,104 Q92,98 102,104 Q112,98 121,104" fill="none" stroke="#1C080F" stroke-width="2.8" stroke-linecap="round" />
               <path d="M83,104 Q79,101 81,98" fill="none" stroke="#1C080F" stroke-width="2" stroke-linecap="round" />
               <path d="M121,104 Q125,101 123,98" fill="none" stroke="#1C080F" stroke-width="2" stroke-linecap="round" />
-              <path d="M96,110 Q102,114 108,110" fill="none" stroke="#991B1B" stroke-width="1.8" stroke-linecap="round" />
+              <path d="M96,110 Q102,114 108,110" fill="none" stroke="#991B1B" stroke-width="1.8" stroke-linecap="round" [ngClass]="isSpeaking ? 'mouth-speak-active' : ''" />
+              @if (isSpeaking) {
+                <ellipse cx="102" cy="112" rx="3.2" ry="2.2" fill="#580C22" class="mouth-speak-active" />
+              }
 
               <path d="M70,72 Q68,42 102,38 Q136,42 134,72 Q118,80 102,77 Q86,80 70,72 Z" fill="url(#leheriyaTurban)" stroke="#FFFDF9" stroke-width="1.2" />
               <path d="M72,64 Q102,48 132,64" fill="none" stroke="#FFFDF9" stroke-width="2.2" opacity="0.85" />
@@ -338,8 +399,10 @@ import { GestureCue } from "../../models/api.models";
               <circle cx="106" cy="44" r="5" fill="#F59E0B" stroke="#FFFDF9" stroke-width="1.4" />
               <circle cx="106" cy="44" r="2" fill="#DC2626" />
             </g>
+            </g>
+            </g>
           </svg>
-          <span class="mt-1 text-[11px] font-semibold tracking-wide text-[#FDE68A]">
+          <span class="px-2.5 py-0.5 rounded-full bg-[#1C070E]/80 border border-[#D49A3A]/35 text-[11px] font-semibold tracking-wide text-[#FDE68A]">
             लहरिया सूत्रधार • Leheriya Sutradhar
           </span>
         </div>
@@ -347,21 +410,38 @@ import { GestureCue } from "../../models/api.models";
         <!-- KATHPUTLI 2: Bandhani Nrityangana -->
         <div class="flex flex-col items-center">
           <svg
-            viewBox="0 0 210 340"
-            class="w-44 sm:w-52 h-76 sm:h-[330px] overflow-visible"
+            viewBox="0 0 210 330"
+            class="w-44 sm:w-52 h-[335px] md:h-[385px] overflow-visible"
             filter="url(#puppetShadow)"
-            [ngClass]="puppetAnimationClass"
           >
-            <!-- Wooden Sutradhar Control Crossbar & Rassi Loops -->
-            <line x1="22" y1="6" x2="182" y2="6" stroke="#78350F" stroke-width="5.5" stroke-linecap="round" />
-            <line x1="22" y1="6" x2="182" y2="6" stroke="#D49A3A" stroke-width="2" stroke-linecap="round" />
-            <g fill="#FDE68A" stroke="#78350F" stroke-width="0.8">
-              <rect x="35" y="2" width="6" height="8" rx="2" />
-              <rect x="67" y="2" width="6" height="8" rx="2" />
-              <rect x="99" y="2" width="6" height="8" rx="2" />
-              <rect x="131" y="2" width="6" height="8" rx="2" />
-              <rect x="163" y="2" width="6" height="8" rx="2" />
+            <!-- Ground-Planted Shadow on Stage Floor -->
+            <ellipse
+              cx="102"
+              cy="310"
+              rx="62"
+              ry="10"
+              fill="#110308"
+              opacity="0.72"
+              [ngClass]="isJumping ? 'shadow-jump-active' : ''"
+            />
+
+            <!-- Wooden Sutradhar Control Crossbar (Kattha) Tilting Above -->
+            <g [ngClass]="isMusicPlaying || activeCue === 'folk-dance' ? 'crossbar-dance-active' : ''">
+              <line x1="22" y1="6" x2="182" y2="6" stroke="#78350F" stroke-width="5.5" stroke-linecap="round" />
+              <line x1="22" y1="6" x2="182" y2="6" stroke="#D49A3A" stroke-width="2" stroke-linecap="round" />
+              <g fill="#FDE68A" stroke="#78350F" stroke-width="0.8">
+                <rect x="35" y="2" width="6" height="8" rx="2" />
+                <rect x="67" y="2" width="6" height="8" rx="2" />
+                <rect x="99" y="2" width="6" height="8" rx="2" />
+                <rect x="131" y="2" width="6" height="8" rx="2" />
+                <rect x="163" y="2" width="6" height="8" rx="2" />
+              </g>
             </g>
+
+            <!-- Music Beat Wrapper (Only Puppet Body Jumps Off Earth) -->
+            <g [style.transform]="femaleBeatTransform" style="transform-origin: 102px 305px;">
+            <!-- Jumping / Dancing Partner Puppet Body + Rassi Strings -->
+            <g [ngClass]="partnerAnimationClass">
 
             <!-- Visible Twisted Cotton Rassi (रस्सी) Strings Bound to Head, Shoulders & Wrists -->
             <g stroke-linecap="round">
@@ -369,49 +449,56 @@ import { GestureCue } from "../../models/api.models";
               <line x1="102" y1="8" x2="102" y2="48" stroke="#92400E" stroke-width="1.3" stroke-dasharray="3 3" />
               <line x1="70" y1="8" x2="76" y2="128" stroke="#E7D3AE" stroke-width="1.8" />
               <line x1="134" y1="8" x2="128" y2="128" stroke="#E7D3AE" stroke-width="1.8" />
-              <!-- Left Hand Wrist Rassi -->
-              <line
-                x1="38"
-                y1="8"
-                [attr.x2]="activeCue === 'namaste' ? 91 : 46"
-                [attr.y2]="activeCue === 'namaste' ? 147 : 163"
-                stroke="#F5E6C8"
-                stroke-width="2.3"
-              />
-              <line
-                x1="38"
-                y1="8"
-                [attr.x2]="activeCue === 'namaste' ? 91 : 46"
-                [attr.y2]="activeCue === 'namaste' ? 147 : 163"
-                stroke="#92400E"
-                stroke-width="1.4"
-                stroke-dasharray="4 3"
-              />
-              <!-- Right Hand Wrist Rassi -->
-              <line
-                x1="166"
-                y1="8"
-                [attr.x2]="activeCue === 'namaste' ? 113 : 158"
-                [attr.y2]="activeCue === 'namaste' ? 147 : 163"
-                stroke="#F5E6C8"
-                stroke-width="2.3"
-              />
-              <line
-                x1="166"
-                y1="8"
-                [attr.x2]="activeCue === 'namaste' ? 113 : 158"
-                [attr.y2]="activeCue === 'namaste' ? 147 : 163"
-                stroke="#92400E"
-                stroke-width="1.4"
-                stroke-dasharray="4 3"
-              />
+              <!-- Left Hand Wrist Rassi (Animated with Rassi Pull!) -->
+              <g [ngClass]="isArmsAnimating ? 'rassi-pull-left' : ''">
+                <line
+                  x1="38"
+                  y1="8"
+                  [attr.x2]="activeCue === 'namaste' ? 91 : 46"
+                  [attr.y2]="activeCue === 'namaste' ? 147 : 163"
+                  stroke="#F5E6C8"
+                  stroke-width="2.3"
+                />
+                <line
+                  x1="38"
+                  y1="8"
+                  [attr.x2]="activeCue === 'namaste' ? 91 : 46"
+                  [attr.y2]="activeCue === 'namaste' ? 147 : 163"
+                  stroke="#92400E"
+                  stroke-width="1.4"
+                  stroke-dasharray="4 3"
+                />
+              </g>
+              <!-- Right Hand Wrist Rassi (Animated with Rassi Pull!) -->
+              <g [ngClass]="isArmsAnimating ? 'rassi-pull-right' : ''">
+                <line
+                  x1="166"
+                  y1="8"
+                  [attr.x2]="activeCue === 'namaste' ? 113 : 158"
+                  [attr.y2]="activeCue === 'namaste' ? 147 : 163"
+                  stroke="#F5E6C8"
+                  stroke-width="2.3"
+                />
+                <line
+                  x1="166"
+                  y1="8"
+                  [attr.x2]="activeCue === 'namaste' ? 113 : 158"
+                  [attr.y2]="activeCue === 'namaste' ? 147 : 163"
+                  stroke="#92400E"
+                  stroke-width="1.4"
+                  stroke-dasharray="4 3"
+                />
+              </g>
             </g>
 
             <!-- Flowing Bandhani Odhani Back Drape -->
             <path d="M62,72 Q102,44 142,72 L156,196 Q102,208 48,196 Z" fill="#881337" stroke="#F59E0B" stroke-width="1.8" />
 
             <!-- Swirling Pleated Bandhani Ghagra Skirt -->
-            <g [ngClass]="activeCue === 'folk-dance' || activeCue === 'spin' ? 'skirt-flare-active' : ''">
+            <g
+              [ngClass]="isMusicPlaying || activeCue === 'folk-dance' || activeCue === 'spin' ? 'skirt-flare-active' : ''"
+              [style.transform]="skirtBeatTransform"
+            >
               <path d="M78,166 L126,166 L162,294 Q102,310 42,294 Z" fill="url(#bandhaniSkirtGrad)" stroke="#F59E0B" stroke-width="2.2" />
               <g stroke="#4C0519" stroke-opacity="0.65" stroke-width="2">
                 <line x1="84" y1="168" x2="62" y2="294" />
@@ -446,30 +533,64 @@ import { GestureCue } from "../../models/api.models";
             <path d="M86,126 Q102,140 118,126" fill="none" stroke="#FDE68A" stroke-width="3.5" />
             <circle cx="102" cy="135" r="3" fill="#DC2626" stroke="#FDE68A" stroke-width="1" />
 
-            <!-- Stuffed Cloth Left Arm + Lac Bangles + Rassi Wrist Knot + Carved Hand -->
-            <g [ngClass]="activeCue === 'wave' || activeCue === 'folk-dance' ? 'arm-wave-active' : ''">
+            <!-- Articulated Left Arm + Lac Bangles + Rassi Wrist Knot + Hand -->
+            <g
+              [ngClass]="
+                isMusicPlaying || activeCue === 'wave' || activeCue === 'folk-dance'
+                  ? 'arm-wave-active'
+                  : isSpeaking
+                    ? 'arm-speak-left'
+                    : ''
+              "
+            >
               <path
-                [attr.d]="activeCue === 'namaste' ? 'M76,130 Q66,154 91,147' : 'M76,130 Q50,146 46,163'"
+                [attr.d]="activeCue === 'namaste' ? 'M76,130 L66,144' : 'M76,130 L56,148'"
                 fill="none"
                 stroke="#BE123C"
                 stroke-width="11"
                 stroke-linecap="round"
               />
-              <ellipse [attr.cx]="activeCue === 'namaste' ? 94 : 45" [attr.cy]="activeCue === 'namaste' ? 148 : 170" rx="5" ry="7" fill="url(#woodFaceFemale)" stroke="#881337" stroke-width="1.2" />
-              <rect [attr.x]="activeCue === 'namaste' ? 88 : 41" [attr.y]="activeCue === 'namaste' ? 144 : 160" width="9" height="4.5" rx="2" fill="#F5E6C8" stroke="#92400E" stroke-width="1.1" />
+              <g [ngClass]="isArmsAnimating && activeCue !== 'namaste' ? 'elbow-whip-left' : ''">
+                <path
+                  [attr.d]="activeCue === 'namaste' ? 'M66,144 Q76,152 91,147' : 'M56,148 L46,163'"
+                  fill="none"
+                  stroke="#BE123C"
+                  stroke-width="9.5"
+                  stroke-linecap="round"
+                />
+                <ellipse [attr.cx]="activeCue === 'namaste' ? 94 : 45" [attr.cy]="activeCue === 'namaste' ? 148 : 170" rx="5" ry="7" fill="url(#woodFaceFemale)" stroke="#881337" stroke-width="1.2" />
+                <rect [attr.x]="activeCue === 'namaste' ? 88 : 41" [attr.y]="activeCue === 'namaste' ? 144 : 160" width="9" height="4.5" rx="2" fill="#F5E6C8" stroke="#92400E" stroke-width="1.1" />
+              </g>
             </g>
 
-            <!-- Stuffed Cloth Right Arm + Rassi Wrist Knot + Carved Hand -->
-            <g [ngClass]="activeCue === 'folk-dance' ? 'arm-dance-right' : ''">
+            <!-- Articulated Right Arm + Rassi Wrist Knot + Hand -->
+            <g
+              [ngClass]="
+                isMusicPlaying || activeCue === 'folk-dance'
+                  ? 'arm-dance-right'
+                  : isSpeaking
+                    ? 'arm-speak-right'
+                    : ''
+              "
+            >
               <path
-                [attr.d]="activeCue === 'namaste' ? 'M128,130 Q138,154 113,147' : 'M128,130 Q154,146 158,163'"
+                [attr.d]="activeCue === 'namaste' ? 'M128,130 L138,144' : 'M128,130 L148,148'"
                 fill="none"
                 stroke="#BE123C"
                 stroke-width="11"
                 stroke-linecap="round"
               />
-              <ellipse [attr.cx]="activeCue === 'namaste' ? 110 : 159" [attr.cy]="activeCue === 'namaste' ? 148 : 170" rx="5" ry="7" fill="url(#woodFaceFemale)" stroke="#881337" stroke-width="1.2" />
-              <rect [attr.x]="activeCue === 'namaste' ? 107 : 154" [attr.y]="activeCue === 'namaste' ? 144 : 160" width="9" height="4.5" rx="2" fill="#F5E6C8" stroke="#92400E" stroke-width="1.1" />
+              <g [ngClass]="isArmsAnimating && activeCue !== 'namaste' ? 'elbow-whip-right' : ''">
+                <path
+                  [attr.d]="activeCue === 'namaste' ? 'M138,144 Q128,152 113,147' : 'M148,148 L158,163'"
+                  fill="none"
+                  stroke="#BE123C"
+                  stroke-width="9.5"
+                  stroke-linecap="round"
+                />
+                <ellipse [attr.cx]="activeCue === 'namaste' ? 110 : 159" [attr.cy]="activeCue === 'namaste' ? 148 : 170" rx="5" ry="7" fill="url(#woodFaceFemale)" stroke="#881337" stroke-width="1.2" />
+                <rect [attr.x]="activeCue === 'namaste' ? 107 : 154" [attr.y]="activeCue === 'namaste' ? 144 : 160" width="9" height="4.5" rx="2" fill="#F5E6C8" stroke="#92400E" stroke-width="1.1" />
+              </g>
             </g>
 
             <!-- Hand-Carved Lacquered Wooden Head -->
@@ -502,9 +623,14 @@ import { GestureCue } from "../../models/api.models";
 
               <circle cx="106" cy="99" r="3.6" fill="none" stroke="#FDE68A" stroke-width="1.4" />
               <path d="M96,107 Q102,112 108,107" fill="none" stroke="#9F1239" stroke-width="1.9" stroke-linecap="round" />
+              @if (isSpeaking) {
+                <ellipse cx="102" cy="109" rx="3" ry="2" fill="#580C22" class="mouth-speak-active" />
+              }
+            </g>
+            </g>
             </g>
           </svg>
-          <span class="mt-1 text-[11px] font-semibold tracking-wide text-[#FCE7F3]">
+          <span class="px-2.5 py-0.5 rounded-full bg-[#1C070E]/80 border border-[#D49A3A]/35 text-[11px] font-semibold tracking-wide text-[#FCE7F3]">
             बांधनी नृत्यांगना • Bandhani Nrityangana
           </span>
         </div>
@@ -518,23 +644,83 @@ export class PuppetStageComponent {
   @Input() activeCue: GestureCue = "idle";
   @Input() isSpeaking = false;
   @Input() isThinking = false;
+  @Input() isListening = false;
+  @Input() isMusicPlaying = false;
+  @Input() songTitle = "";
+  @Input() beatEnergy = 0;
+  @Input() trebleEnergy = 0;
+
+  get maleBeatTransform(): string {
+    if (!this.isMusicPlaying) return "none";
+    const lift = -(this.beatEnergy * 32).toFixed(1);
+    const tilt = ((this.trebleEnergy - 0.32) * 14).toFixed(2);
+    return `translateY(${lift}px) rotate(${tilt}deg)`;
+  }
+
+  get femaleBeatTransform(): string {
+    if (!this.isMusicPlaying) return "none";
+    const lift = -(this.beatEnergy * 35).toFixed(1);
+    const tilt = -((this.trebleEnergy - 0.32) * 15).toFixed(2);
+    return `translateY(${lift}px) rotate(${tilt}deg)`;
+  }
+
+  get skirtBeatTransform(): string {
+    if (!this.isMusicPlaying) return "none";
+    const scaleX = (1 + this.trebleEnergy * 0.2).toFixed(3);
+    return `scaleX(${scaleX})`;
+  }
+
+  get isJumping(): boolean {
+    return this.isMusicPlaying || this.activeCue === "folk-dance" || this.activeCue === "wave";
+  }
+
+  get isArmsAnimating(): boolean {
+    return (
+      this.isMusicPlaying ||
+      this.isSpeaking ||
+      this.activeCue === "folk-dance" ||
+      this.activeCue === "wave"
+    );
+  }
 
   get puppetAnimationClass(): string {
-    switch (this.activeCue) {
-      case "namaste":
-        return "puppet-namaste";
-      case "wave":
-        return "puppet-wave";
-      case "spin":
-        return "puppet-spin";
-      case "folk-dance":
-        return "puppet-folk-dance";
-      default:
-        return "puppet-idle";
+    if (this.activeCue !== "idle") {
+      switch (this.activeCue) {
+        case "namaste":
+          return "puppet-namaste";
+        case "wave":
+          return "puppet-wave";
+        case "spin":
+          return "puppet-spin";
+        case "folk-dance":
+          return "puppet-folk-dance";
+        case "chat":
+          if (this.isSpeaking) return "puppet-speak";
+          if (this.isThinking) return "puppet-thinking";
+          return "puppet-idle";
+      }
     }
+    if (this.isMusicPlaying) return "puppet-folk-dance";
+    if (this.isSpeaking) return "puppet-speak";
+    if (this.isThinking) return "puppet-thinking";
+    if (this.isListening) return "puppet-listen";
+    return "puppet-idle";
+  }
+
+  get partnerAnimationClass(): string {
+    const base = this.puppetAnimationClass;
+    return base === "puppet-folk-dance" ? "puppet-folk-dance-partner" : base;
   }
 
   get cueLabel(): string {
+    if (this.isListening) return "🎙️ सुन रहे हैं (Listening)";
+    if (this.isThinking) return "🧵 हार्दिक विचार कर रहे हैं...";
+    if (this.isMusicPlaying && this.activeCue === "idle") {
+      return `🎵 ${this.songTitle || "लोक संगीत नृत्य"}`;
+    }
+    if (this.isSpeaking && (this.activeCue === "idle" || this.activeCue === "chat")) {
+      return "🗣️ हार्दिक संवाद नृत्य";
+    }
     switch (this.activeCue) {
       case "namaste":
         return "नमस्ते / प्रणाम";

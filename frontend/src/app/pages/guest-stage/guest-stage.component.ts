@@ -6,6 +6,7 @@ import { Subscription } from "rxjs";
 import { PuppetStageComponent } from "../../components/puppet-stage/puppet-stage.component";
 import { CulturalQuiz, GestureCue, StageConfig } from "../../models/api.models";
 import { ApiService } from "../../services/api.service";
+import { FolkAudioService } from "../../services/folk-audio.service";
 import { HandTrackingService } from "../../services/hand-tracking.service";
 import { SpeechService, StageLanguage } from "../../services/speech.service";
 import { StageWsService } from "../../services/stage-ws.service";
@@ -117,6 +118,7 @@ export class GuestStageComponent implements OnInit, OnDestroy {
   readonly ws = inject(StageWsService);
   readonly handTracking = inject(HandTrackingService);
   readonly speech = inject(SpeechService);
+  readonly folkAudio = inject(FolkAudioService);
 
   @ViewChild("webcamVideo") webcamVideo?: ElementRef<HTMLVideoElement>;
   @ViewChild("landmarkCanvas") landmarkCanvas?: ElementRef<HTMLCanvasElement>;
@@ -143,6 +145,19 @@ export class GuestStageComponent implements OnInit, OnDestroy {
   );
   readonly statusMessage = signal<string | null>(null);
   readonly drawerOpen = signal(false);
+  readonly pipMinimized = signal(false);
+  readonly stageLayoutMode = signal<"pip" | "split">("pip");
+
+  togglePipMinimized(): void {
+    this.pipMinimized.update((v) => !v);
+  }
+
+  toggleStageLayout(): void {
+    this.stageLayoutMode.update((mode) => (mode === "pip" ? "split" : "pip"));
+    if (this.stageLayoutMode() === "split") {
+      this.pipMinimized.set(false);
+    }
+  }
 
   // Quiz state
   readonly currentQuizIndex = signal(0);
@@ -206,7 +221,17 @@ export class GuestStageComponent implements OnInit, OnDestroy {
       this.landmarkCanvas?.nativeElement
     );
     this.speech.stopSpeaking();
+    this.folkAudio.stop();
     this.ws.disconnect();
+  }
+
+  onSongFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (file) {
+      this.folkAudio.playLocalFile(file);
+      input.value = "";
+    }
   }
 
   async toggleCamera(): Promise<void> {
@@ -230,7 +255,7 @@ export class GuestStageComponent implements OnInit, OnDestroy {
     if (this.cueResetTimer) clearTimeout(this.cueResetTimer);
     this.cueResetTimer = setTimeout(() => {
       this.activeCue.set("idle");
-    }, 6500);
+    }, 10000);
 
     const sent = this.ws.sendGestureOrChat(cue, "", this.selectedLanguage());
     if (!sent) {
@@ -246,7 +271,7 @@ export class GuestStageComponent implements OnInit, OnDestroy {
     if (this.cueResetTimer) clearTimeout(this.cueResetTimer);
     this.cueResetTimer = setTimeout(() => {
       this.activeCue.set("idle");
-    }, 6500);
+    }, 10000);
 
     const sent = this.ws.sendGestureOrChat("chat", text, this.selectedLanguage());
     if (sent) {
