@@ -1,0 +1,587 @@
+<div class="min-h-screen flex flex-col lg:flex-row">
+  <!-- Left Sidebar Navigation -->
+  <aside class="w-full lg:w-64 shrink-0 border-b lg:border-b-0 lg:border-r border-[#D49A3A]/35 bg-[#1B080F]/95 p-4 flex flex-col justify-between gap-6">
+    <div>
+      <div class="flex items-center gap-2.5 pb-4 border-b border-[#D49A3A]/30">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#F59E0B] to-[#D97706] flex items-center justify-center text-[#240C14] font-bold">
+          H
+        </div>
+        <div>
+          <h1 class="font-heritage text-xl font-bold text-[#FFFDF9] leading-none">AI Kathputli</h1>
+          <p class="text-[11px] text-[#C8A4B4] mt-0.5">Hardik Control Room</p>
+        </div>
+      </div>
+
+      <nav class="mt-4 space-y-1.5 text-sm">
+        <button
+          type="button"
+          (click)="activeSection.set('overview')"
+          class="w-full text-left px-3.5 py-2.5 rounded-xl transition flex items-center justify-between"
+          [ngClass]="
+            activeSection() === 'overview'
+              ? 'bg-[#4A1828] border border-[#F59E0B]/60 text-[#FFFDF9] font-semibold'
+              : 'text-[#C8A4B4] hover:bg-[#38121E]/70 hover:text-[#FFFDF9]'
+          "
+        >
+          <span>Overview</span>
+        </button>
+
+        <button
+          type="button"
+          (click)="activeSection.set('ollama')"
+          class="w-full text-left px-3.5 py-2.5 rounded-xl transition"
+          [ngClass]="
+            activeSection() === 'ollama'
+              ? 'bg-[#4A1828] border border-[#F59E0B]/60 text-[#FFFDF9] font-semibold'
+              : 'text-[#C8A4B4] hover:bg-[#38121E]/70 hover:text-[#FFFDF9]'
+          "
+        >
+          Hardik AI (Ollama Engine)
+        </button>
+
+        <button
+          type="button"
+          (click)="activeSection.set('persona')"
+          class="w-full text-left px-3.5 py-2.5 rounded-xl transition"
+          [ngClass]="
+            activeSection() === 'persona'
+              ? 'bg-[#4A1828] border border-[#F59E0B]/60 text-[#FFFDF9] font-semibold'
+              : 'text-[#C8A4B4] hover:bg-[#38121E]/70 hover:text-[#FFFDF9]'
+          "
+        >
+          Persona & System Prompt
+        </button>
+
+        <button
+          type="button"
+          (click)="activeSection.set('quizzes')"
+          class="w-full text-left px-3.5 py-2.5 rounded-xl transition"
+          [ngClass]="
+            activeSection() === 'quizzes'
+              ? 'bg-[#4A1828] border border-[#F59E0B]/60 text-[#FFFDF9] font-semibold'
+              : 'text-[#C8A4B4] hover:bg-[#38121E]/70 hover:text-[#FFFDF9]'
+          "
+        >
+          Cultural Quiz Manager
+        </button>
+
+        <button
+          type="button"
+          (click)="activeSection.set('logs')"
+          class="w-full text-left px-3.5 py-2.5 rounded-xl transition"
+          [ngClass]="
+            activeSection() === 'logs'
+              ? 'bg-[#4A1828] border border-[#F59E0B]/60 text-[#FFFDF9] font-semibold'
+              : 'text-[#C8A4B4] hover:bg-[#38121E]/70 hover:text-[#FFFDF9]'
+          "
+        >
+          Session Logs
+        </button>
+      </nav>
+    </div>
+
+    <div class="pt-4 border-t border-[#D49A3A]/25 space-y-2">
+      <p class="text-[11px] text-[#C8A4B4] truncate px-1">
+        Signed in: <span class="text-[#FCE7F3]">{{ auth.adminEmail() }}</span>
+      </p>
+      <a
+        routerLink="/"
+        class="block w-full text-center px-3 py-2 rounded-xl border border-[#D49A3A]/45 bg-[#38121E]/80 hover:bg-[#4A1828] text-xs font-medium text-[#FCE7F3] transition"
+      >
+        View Guest Live Stage →
+      </a>
+      <button
+        type="button"
+        (click)="auth.logout()"
+        class="w-full px-3 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900 border border-rose-400/35 text-xs font-medium text-rose-100 transition"
+      >
+        Logout
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1320px] w-full mx-auto space-y-6">
+    <!-- Toast Notification -->
+    @if (toast(); as t) {
+      <div
+        class="rounded-xl px-4 py-3 text-sm font-medium border"
+        [ngClass]="
+          t.kind === 'ok'
+            ? 'bg-emerald-950/85 border-emerald-400/60 text-emerald-100'
+            : 'bg-rose-950/85 border-rose-400/60 text-rose-100'
+        "
+      >
+        {{ t.text }}
+      </div>
+    }
+
+    <!-- Top KPI Row (4 Cards) -->
+    @if (overview(); as ov) {
+      <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="jaipur-glass rounded-2xl p-4">
+          <p class="text-xs uppercase tracking-wider text-[#C8A4B4]">AI Persona</p>
+          <p class="font-heritage text-2xl font-bold text-[#FFFDF9] mt-1">
+            {{ ov.display_name }} • <span class="text-[#F59E0B] font-mono text-lg">{{ ov.active_model }}</span>
+          </p>
+          <p class="text-[11px] text-[#C8A4B4] mt-1 tabular-metric">
+            Ollama: {{ ov.ollama_connected ? 'Connected' : 'Offline' }} • Temp {{ ov.temperature }}
+          </p>
+        </div>
+
+        <div class="jaipur-glass rounded-2xl p-4">
+          <p class="text-xs uppercase tracking-wider text-[#C8A4B4]">Average Response Latency</p>
+          <p class="tabular-metric text-2xl font-bold text-[#F59E0B] mt-1">{{ ov.avg_latency_ms }} ms</p>
+          <p class="text-[11px] text-[#C8A4B4] mt-1 tabular-metric">
+            {{ ov.total_interactions }} logged inferences
+          </p>
+        </div>
+
+        <div class="jaipur-glass rounded-2xl p-4">
+          <p class="text-xs uppercase tracking-wider text-[#C8A4B4]">Total Guest Sessions</p>
+          <p class="tabular-metric text-2xl font-bold text-[#FFFDF9] mt-1">{{ ov.total_guest_sessions }}</p>
+          <p class="text-[11px] text-[#C8A4B4] mt-1 tabular-metric">
+            {{ ov.active_quizzes_count }} active cultural quizzes
+          </p>
+        </div>
+
+        <div class="jaipur-glass rounded-2xl p-4">
+          <p class="text-xs uppercase tracking-wider text-[#C8A4B4]">PostgreSQL Status</p>
+          <p class="tabular-metric text-lg font-bold mt-1" [ngClass]="ov.postgres_connected ? 'text-emerald-300' : 'text-rose-300'">
+            {{ ov.postgres_connected ? 'Connected' : 'Disconnected' }} • Port {{ ov.postgres_port }}
+          </p>
+          <p class="text-[11px] text-[#C8A4B4] mt-1 tabular-metric">Database: {{ ov.postgres_db }}</p>
+        </div>
+      </section>
+    }
+
+    <!-- SECTION: OVERVIEW -->
+    @if (activeSection() === 'overview') {
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="jaipur-glass rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-heritage text-2xl font-bold text-[#FFFDF9]">Live Persona & Engine Snapshot</h2>
+            <button
+              type="button"
+              (click)="activeSection.set('ollama')"
+              class="text-xs text-[#F59E0B] hover:underline"
+            >
+              Configure Engine →
+            </button>
+          </div>
+          <p class="text-xs text-[#C8A4B4]">
+            Active System Prompt stored in PostgreSQL and applied live to every WebSocket guest stage session:
+          </p>
+          <pre class="text-xs text-[#FCE7F3] bg-[#240C14]/85 border border-[#D49A3A]/30 rounded-xl p-3.5 whitespace-pre-wrap max-h-48 overflow-y-auto">{{ configForm.system_prompt }}</pre>
+        </div>
+
+        <div class="jaipur-glass rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-heritage text-2xl font-bold text-[#FFFDF9]">Installed Ollama Models</h2>
+            <button
+              type="button"
+              (click)="loadModels()"
+              class="text-xs text-[#F59E0B] hover:underline"
+            >
+              Refresh Tags
+            </button>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            @for (m of ollamaModels(); track m.name) {
+              <span
+                class="px-3 py-1.5 rounded-xl border text-xs tabular-metric"
+                [ngClass]="
+                  m.name === configForm.active_model || m.name.startsWith(configForm.active_model + ':')
+                    ? 'bg-[#F59E0B]/20 border-[#F59E0B] text-[#F59E0B] font-semibold'
+                    : 'bg-[#240C14]/80 border-[#D49A3A]/35 text-[#FCE7F3]'
+                "
+              >
+                {{ m.name }} {{ formatBytes(m.size) ? '(' + formatBytes(m.size) + ')' : '' }}
+              </span>
+            }
+            @if (!ollamaModels().length) {
+              <p class="text-xs text-[#C8A4B4]">No local Ollama models detected or Ollama is offline.</p>
+            }
+          </div>
+        </div>
+      </section>
+    }
+
+    <!-- SECTION: OLLAMA ENGINE MANAGER -->
+    @if (activeSection() === 'ollama' || activeSection() === 'overview') {
+      <section class="jaipur-glass rounded-2xl p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#D49A3A]/25 pb-3">
+          <div>
+            <h2 class="font-heritage text-2xl font-bold text-[#FFFDF9]">Hardik AI — Ollama Engine Manager</h2>
+            <p class="text-xs text-[#C8A4B4]">Switch local models, tune temperature, or pull new Ollama models live.</p>
+          </div>
+          <button
+            type="button"
+            (click)="loadModels()"
+            class="px-3 py-1.5 rounded-lg border border-[#D49A3A]/45 text-xs text-[#FCE7F3] hover:bg-[#4A1828]"
+          >
+            Refresh Local Models
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-[#FCE7F3] mb-1.5">AI Display Name</label>
+            <input
+              type="text"
+              [(ngModel)]="configForm.display_name"
+              class="w-full rounded-xl bg-[#240C14]/90 border border-[#D49A3A]/45 px-3 py-2 text-sm text-[#FFFDF9] focus:outline-none focus:border-[#F59E0B]"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-[#FCE7F3] mb-1.5">Active Local Ollama Model</label>
+            <select
+              [(ngModel)]="configForm.active_model"
+              class="w-full rounded-xl bg-[#240C14]/90 border border-[#D49A3A]/45 px-3 py-2 text-sm text-[#FFFDF9] focus:outline-none focus:border-[#F59E0B]"
+            >
+              <option value="llama3.2">llama3.2</option>
+              <option value="gemma2">gemma2</option>
+              <option value="qwen2.5">qwen2.5</option>
+              @for (m of ollamaModels(); track m.name) {
+                <option [value]="m.name">{{ m.name }} {{ formatBytes(m.size) }}</option>
+              }
+            </select>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="text-xs font-medium text-[#FCE7F3]">Temperature</label>
+              <span class="tabular-metric text-xs text-[#F59E0B]">{{ configForm.temperature }}</span>
+            </div>
+            <input
+              type="range"
+              min="0"
+              max="1"
+              step="0.05"
+              [(ngModel)]="configForm.temperature"
+              class="w-full accent-[#F59E0B] mt-2"
+            />
+          </div>
+        </div>
+
+        <div class="flex justify-end">
+          <button
+            type="button"
+            (click)="saveAIConfig()"
+            [disabled]="savingConfig()"
+            class="px-5 py-2 rounded-xl bg-gradient-to-r from-[#F59E0B] to-[#D97706] text-[#240C14] text-sm font-semibold shadow-gold hover:brightness-110 disabled:opacity-50"
+          >
+            {{ savingConfig() ? 'Saving...' : 'Save Engine Settings' }}
+          </button>
+        </div>
+
+        <!-- Pull New Local Model -->
+        <div class="pt-4 border-t border-[#D49A3A]/25 space-y-3">
+          <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
+            <div class="flex-1">
+              <label class="block text-xs font-medium text-[#FCE7F3] mb-1.5">Pull New Local Ollama Model</label>
+              <input
+                type="text"
+                [(ngModel)]="pullModelName"
+                placeholder="e.g. llama3.2, gemma2, qwen2.5"
+                class="w-full rounded-xl bg-[#240C14]/90 border border-[#D49A3A]/45 px-3 py-2 text-sm text-[#FFFDF9] focus:outline-none focus:border-[#F59E0B]"
+              />
+            </div>
+            <button
+              type="button"
+              (click)="startPullModel()"
+              [disabled]="pulling()"
+              class="px-4 py-2 rounded-xl border border-[#F59E0B]/70 bg-[#4A1828] hover:bg-[#5c2033] text-sm font-semibold text-[#F59E0B] disabled:opacity-50"
+            >
+              {{ pulling() ? 'Pulling...' : 'Pull Model' }}
+            </button>
+          </div>
+
+          <div class="flex flex-wrap gap-2 text-xs">
+            <span class="text-[#C8A4B4]">Quick pull:</span>
+            <button type="button" (click)="startPullModel('llama3.2')" class="text-[#F59E0B] hover:underline">llama3.2</button>
+            <button type="button" (click)="startPullModel('gemma2')" class="text-[#F59E0B] hover:underline">gemma2</button>
+            <button type="button" (click)="startPullModel('qwen2.5')" class="text-[#F59E0B] hover:underline">qwen2.5</button>
+          </div>
+
+          @if (pullStatus()) {
+            <div class="space-y-1.5 bg-[#240C14]/80 border border-[#D49A3A]/35 rounded-xl p-3">
+              <div class="flex justify-between text-xs">
+                <span class="text-[#FCE7F3]">{{ pullStatus() }}</span>
+                <span class="tabular-metric text-[#F59E0B]">{{ pullPercent() !== null ? pullPercent() + '%' : '' }}</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-[#38121E] overflow-hidden">
+                <div
+                  class="h-full bg-gradient-to-r from-[#D97706] to-[#F59E0B] transition-all duration-200"
+                  [style.width.%]="pullPercent() ?? 15"
+                ></div>
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+    }
+
+    <!-- SECTION: PERSONA & SYSTEM PROMPT -->
+    @if (activeSection() === 'persona') {
+      <section class="jaipur-glass rounded-2xl p-5 sm:p-6 space-y-4">
+        <h2 class="font-heritage text-2xl font-bold text-[#FFFDF9]">
+          Hardik AI Persona & Cultural Prompt Editor
+        </h2>
+        <p class="text-xs text-[#C8A4B4]">
+          Edit Hardik's Hindi/Hinglish system prompt. Clicking "Save & Apply Live" updates PostgreSQL and immediately applies to all incoming WebSocket stage inferences.
+        </p>
+
+        <textarea
+          rows="9"
+          [(ngModel)]="configForm.system_prompt"
+          class="w-full rounded-xl bg-[#240C14]/90 border border-[#D49A3A]/45 p-4 text-sm text-[#FFFDF9] leading-relaxed focus:outline-none focus:border-[#F59E0B]"
+        ></textarea>
+
+        <div class="flex justify-end">
+          <button
+            type="button"
+            (click)="saveAIConfig()"
+            [disabled]="savingConfig()"
+            class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#F59E0B] to-[#D97706] text-[#240C14] text-sm font-semibold shadow-gold hover:brightness-110 disabled:opacity-50"
+          >
+            {{ savingConfig() ? 'Applying...' : 'Save & Apply Live' }}
+          </button>
+        </div>
+      </section>
+    }
+
+    <!-- SECTION: CULTURAL QUIZ MANAGER -->
+    @if (activeSection() === 'quizzes') {
+      <section class="space-y-5">
+        <div class="jaipur-glass rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="font-heritage text-2xl font-bold text-[#FFFDF9]">
+              {{ editingQuizId !== null ? 'Edit Cultural Quiz' : 'Create Jaipur Cultural Quiz' }}
+            </h2>
+            @if (editingQuizId !== null) {
+              <button type="button" (click)="cancelEditQuiz()" class="text-xs text-[#C8A4B4] hover:text-[#FFFDF9]">
+                Cancel Edit
+              </button>
+            }
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs text-[#FCE7F3] mb-1">Question (Hindi / English)</label>
+              <input
+                type="text"
+                [(ngModel)]="quizForm.question_hi_en"
+                placeholder="e.g. Jaipur ke Jantar Mantar me kitne yantra hain?"
+                class="w-full rounded-xl bg-[#240C14]/90 border border-[#D49A3A]/45 px-3 py-2 text-sm text-[#FFFDF9]"
+              />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input type="text" [(ngModel)]="quizForm.option0" placeholder="Option 1" class="rounded-xl bg-[#240C14]/90 border border-[#D49A3A]/40 px-3 py-2 text-sm text-[#FFFDF9]" />
+              <input type="text" [(ngModel)]="quizForm.option1" placeholder="Option 2" class="rounded-xl bg-[#240C14]/90 border border-[#D49A3A]/40 px-3 py-2 text-sm text-[#FFFDF9]" />
+              <input type="text" [(ngModel)]="quizForm.option2" placeholder="Option 3" class="rounded-xl bg-[#240C14]/90 border border-[#D49A3A]/40 px-3 py-2 text-sm text-[#FFFDF9]" />
+              <input type="text" [(ngModel)]="quizForm.option3" placeholder="Option 4" class="rounded-xl bg-[#240C14]/90 border border-[#D49A3A]/40 px-3 py-2 text-sm text-[#FFFDF9]" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-[#FCE7F3] mb-1">Correct Option</label>
+                <select
+                  [(ngModel)]="quizForm.correct_option"
+                  class="w-full rounded-xl bg-[#240C14]/90 border border-[#D49A3A]/45 px-3 py-2 text-sm text-[#FFFDF9]"
+                >
+                  <option [ngValue]="0">Option 1</option>
+                  <option [ngValue]="1">Option 2</option>
+                  <option [ngValue]="2">Option 3</option>
+                  <option [ngValue]="3">Option 4</option>
+                </select>
+              </div>
+              <div class="flex items-end pb-2">
+                <label class="inline-flex items-center gap-2 text-xs text-[#FCE7F3] cursor-pointer">
+                  <input type="checkbox" [(ngModel)]="quizForm.is_active" class="accent-[#F59E0B]" />
+                  Active on Guest Live Stage
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs text-[#FCE7F3] mb-1">Cultural Explanation</label>
+              <textarea
+                rows="2"
+                [(ngModel)]="quizForm.explanation"
+                placeholder="Brief Jaipur heritage fact shown after guest answers..."
+                class="w-full rounded-xl bg-[#240C14]/90 border border-[#D49A3A]/45 px-3 py-2 text-sm text-[#FFFDF9]"
+              ></textarea>
+            </div>
+
+            <div class="flex justify-end">
+              <button
+                type="button"
+                (click)="saveQuiz()"
+                class="px-5 py-2 rounded-xl bg-gradient-to-r from-[#F59E0B] to-[#D97706] text-[#240C14] text-sm font-semibold"
+              >
+                {{ editingQuizId !== null ? 'Update Quiz' : 'Add Quiz Question' }}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="jaipur-glass rounded-2xl p-5 space-y-3">
+          <h3 class="font-heritage text-xl font-bold text-[#FFFDF9]">Existing Cultural Quizzes ({{ quizzes().length }})</h3>
+          <div class="space-y-3">
+            @for (q of quizzes(); track q.id) {
+              <div class="rounded-xl bg-[#240C14]/75 border border-[#D49A3A]/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="space-y-1">
+                  <div class="flex items-center gap-2">
+                    <span
+                      class="px-2 py-0.5 rounded text-[10px] font-semibold uppercase"
+                      [ngClass]="q.is_active ? 'bg-emerald-900/70 text-emerald-200' : 'bg-stone-800 text-stone-300'"
+                    >
+                      {{ q.is_active ? 'Active' : 'Hidden' }}
+                    </span>
+                    <span class="tabular-metric text-xs text-[#C8A4B4]">#{{ q.id }}</span>
+                  </div>
+                  <p class="text-sm font-medium text-[#FFFDF9]">{{ q.question_hi_en }}</p>
+                  <p class="text-xs text-[#C8A4B4]">Answer: {{ q.options_json[q.correct_option] }}</p>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    (click)="toggleQuizActive(q)"
+                    class="px-3 py-1.5 rounded-lg border border-[#D49A3A]/40 text-xs text-[#FCE7F3] hover:bg-[#4A1828]"
+                  >
+                    {{ q.is_active ? 'Disable' : 'Enable' }}
+                  </button>
+                  <button
+                    type="button"
+                    (click)="editQuiz(q)"
+                    class="px-3 py-1.5 rounded-lg border border-[#F59E0B]/50 text-xs text-[#F59E0B] hover:bg-[#4A1828]"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    (click)="deleteQuiz(q.id)"
+                    class="px-3 py-1.5 rounded-lg border border-rose-400/40 text-xs text-rose-200 hover:bg-rose-950"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </section>
+    }
+
+    <!-- SECTION: LIVE TELEMETRY & SESSION LOGS -->
+    @if (activeSection() === 'logs' || activeSection() === 'overview') {
+      <section class="jaipur-glass rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-heritage text-2xl font-bold text-[#FFFDF9]">Live Telemetry & Session Logs</h2>
+            <p class="text-xs text-[#C8A4B4]">Real-time PostgreSQL gesture & Ollama inference log stream</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <input
+              type="text"
+              [(ngModel)]="logSearch"
+              (ngModelChange)="loadLogs(1)"
+              placeholder="Search session or response..."
+              class="rounded-lg bg-[#240C14]/90 border border-[#D49A3A]/40 px-3 py-1.5 text-xs text-[#FFFDF9]"
+            />
+            <select
+              [(ngModel)]="logCueFilter"
+              (ngModelChange)="loadLogs(1)"
+              class="rounded-lg bg-[#240C14]/90 border border-[#D49A3A]/40 px-3 py-1.5 text-xs text-[#FFFDF9]"
+            >
+              <option value="all">All Cues</option>
+              <option value="namaste">namaste</option>
+              <option value="wave">wave</option>
+              <option value="spin">spin</option>
+              <option value="folk-dance">folk-dance</option>
+              <option value="chat">chat</option>
+            </select>
+            <label class="inline-flex items-center gap-1.5 text-xs text-[#FCE7F3] px-2">
+              <input type="checkbox" [(ngModel)]="autoRefreshLogs" class="accent-[#F59E0B]" />
+              Auto-refresh
+            </label>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-[#D49A3A]/30">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-[#240C14]/90 text-[#F59E0B] uppercase tracking-wider">
+              <tr>
+                <th class="px-3.5 py-2.5">Timestamp</th>
+                <th class="px-3.5 py-2.5">Session ID</th>
+                <th class="px-3.5 py-2.5">Gesture Cue</th>
+                <th class="px-3.5 py-2.5">Engine</th>
+                <th class="px-3.5 py-2.5">Latency (ms)</th>
+                <th class="px-3.5 py-2.5">Hardik Response Snippet</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#D49A3A]/20 bg-[#38121E]/40">
+              @for (item of logs(); track item.id) {
+                <tr class="hover:bg-[#4A1828]/55 transition">
+                  <td class="px-3.5 py-2.5 tabular-metric text-[#C8A4B4] whitespace-nowrap">
+                    {{ item.created_at | date: 'short' }}
+                  </td>
+                  <td class="px-3.5 py-2.5 tabular-metric text-[#FFFDF9] font-medium whitespace-nowrap">
+                    {{ item.session_code }}
+                  </td>
+                  <td class="px-3.5 py-2.5">
+                    <span class="px-2 py-0.5 rounded bg-[#4A1828] border border-[#D49A3A]/40 text-[#F59E0B] uppercase text-[10px]">
+                      {{ item.gesture_cue }}
+                    </span>
+                  </td>
+                  <td class="px-3.5 py-2.5 tabular-metric text-[#FCE7F3] whitespace-nowrap">
+                    {{ item.model_used }}
+                  </td>
+                  <td class="px-3.5 py-2.5 tabular-metric text-[#F59E0B] whitespace-nowrap">
+                    {{ item.latency_ms }} ms
+                  </td>
+                  <td class="px-3.5 py-2.5 text-[#FCE7F3] max-w-md truncate" [title]="item.ai_response">
+                    {{ item.ai_response }}
+                  </td>
+                </tr>
+              }
+              @if (!logs().length) {
+                <tr>
+                  <td colspan="6" class="px-4 py-6 text-center text-[#C8A4B4]">No gesture logs matched your filters.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="flex items-center justify-between text-xs text-[#C8A4B4]">
+          <span class="tabular-metric">Total: {{ logsTotal() }} records</span>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              [disabled]="logsPage() <= 1"
+              (click)="loadLogs(logsPage() - 1)"
+              class="px-3 py-1 rounded border border-[#D49A3A]/40 disabled:opacity-40"
+            >
+              Prev
+            </button>
+            <span class="tabular-metric">{{ logsPage() }} / {{ totalPages }}</span>
+            <button
+              type="button"
+              [disabled]="logsPage() >= totalPages"
+              (click)="loadLogs(logsPage() + 1)"
+              class="px-3 py-1 rounded border border-[#D49A3A]/40 disabled:opacity-40"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      </section>
+    }
+  </main>
+</div>

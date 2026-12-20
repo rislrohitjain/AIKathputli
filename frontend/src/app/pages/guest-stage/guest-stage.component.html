@@ -1,0 +1,536 @@
+<div class="min-h-screen flex flex-col">
+  <!-- Top Navbar -->
+  <header class="sticky top-0 z-40 border-b border-[#D49A3A]/35 bg-[#240C14]/88 backdrop-blur-md">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Logo -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div
+          class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#F59E0B] to-[#D97706] flex items-center justify-center shadow-gold shrink-0 text-[#240C14]"
+        >
+          <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L15 8L21 9L16.5 13.5L17.5 20L12 17L6.5 20L7.5 13.5L3 9L9 8L12 2Z" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="font-heritage text-xl sm:text-2xl font-bold tracking-wide text-[#FFFDF9] leading-tight truncate">
+            AI Kathputli — Jaipur Heritage Edition
+          </h1>
+          <p class="text-[11px] text-[#C8A4B4] hidden sm:block">
+            Real-Time Rajasthani Puppet Theatre • MediaPipe 60 FPS • Local Ollama AI
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Actions -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div
+          class="hidden md:inline-flex items-center gap-2 px-3 py-1.5 rounded-full jaipur-glass text-xs font-medium"
+        >
+          <span
+            class="w-2 h-2 rounded-full"
+            [ngClass]="
+              stageConfig().ollama_connected && ws.connected()
+                ? 'bg-emerald-400 animate-pulse'
+                : 'bg-[#F59E0B]'
+            "
+          ></span>
+          <span class="text-[#FCE7F3]">
+            {{ stageConfig().display_name }} AI •
+            {{ stageConfig().ollama_connected && ws.connected() ? 'Local Ollama Active' : 'Jaipur Stage Ready' }}
+          </span>
+        </div>
+
+        <button
+          type="button"
+          (click)="drawerOpen.set(true)"
+          class="px-3 py-1.5 rounded-lg border border-[#D49A3A]/50 bg-[#38121E]/80 hover:bg-[#4A1828] text-xs sm:text-sm font-medium text-[#FCE7F3] transition"
+        >
+          How {{ stageConfig().display_name }} AI Works
+        </button>
+
+        <a
+          routerLink="/admin/login"
+          class="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-[#F59E0B] to-[#D97706] hover:brightness-110 text-[#240C14] text-xs sm:text-sm font-semibold shadow-gold transition"
+        >
+          Admin Login
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main 65% / 35% Stage Layout -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5">
+    <div class="flex flex-col lg:flex-row gap-5 items-stretch">
+      <!-- LEFT / CENTER STAGE (65%) -->
+      <section class="w-full lg:w-[65%] flex flex-col gap-4">
+        <div class="relative">
+          <app-puppet-stage
+            [activeCue]="activeCue()"
+            [isSpeaking]="speech.isSpeaking()"
+            [isThinking]="isStreaming()"
+          ></app-puppet-stage>
+
+          <!-- Floating PiP Box (Bottom-Left): Webcam + MediaPipe 60 FPS Skeleton Overlay -->
+          <div
+            class="absolute left-3.5 bottom-3.5 z-30 w-52 sm:w-60 rounded-xl overflow-hidden jaipur-glass-elevated shadow-card"
+          >
+            <div class="flex items-center justify-between px-2.5 py-1.5 border-b border-[#D49A3A]/30 text-[11px]">
+              <div class="flex items-center gap-1.5">
+                <span
+                  class="w-2 h-2 rounded-full"
+                  [ngClass]="handTracking.cameraActive() ? 'bg-emerald-400 animate-pulse' : 'bg-[#C8A4B4]/50'"
+                ></span>
+                <span class="font-medium text-[#FFFDF9]">MediaPipe Hands</span>
+              </div>
+              <span class="tabular-metric text-[#F59E0B]">
+                {{ handTracking.cameraActive() ? handTracking.fps() + ' FPS' : 'Preview' }}
+              </span>
+            </div>
+
+            <div class="relative h-32 bg-[#1A070D] flex items-center justify-center overflow-hidden">
+              <!-- Mirrored Webcam Video -->
+              <video
+                #webcamVideo
+                playsinline
+                muted
+                class="w-full h-full object-cover -scale-x-100"
+                [class.hidden]="!handTracking.cameraActive()"
+              ></video>
+
+              <!-- 60 FPS Skeleton Overlay Canvas -->
+              <canvas
+                #landmarkCanvas
+                width="240"
+                height="136"
+                class="absolute inset-0 w-full h-full pointer-events-none"
+                [class.hidden]="!handTracking.cameraActive()"
+              ></canvas>
+
+              <!-- Static Hand Skeleton Fallback Preview -->
+              @if (!handTracking.cameraActive()) {
+                <div class="flex flex-col items-center justify-center text-center px-3 py-2">
+                  <svg viewBox="0 0 120 90" class="w-20 h-14 text-[#F59E0B]/80" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M60 78 L60 54 M60 54 L42 36 L34 22 M60 54 L52 28 L50 14 M60 54 L64 26 L65 12 M60 54 L76 31 L81 19 M60 58 L78 52 L88 45" />
+                    <g fill="#FFFDF9" stroke="none">
+                      <circle cx="60" cy="78" r="2.5" />
+                      <circle cx="60" cy="54" r="2.5" />
+                      <circle cx="34" cy="22" r="2.2" />
+                      <circle cx="50" cy="14" r="2.2" />
+                      <circle cx="65" cy="12" r="2.2" />
+                      <circle cx="81" cy="19" r="2.2" />
+                      <circle cx="88" cy="45" r="2.2" />
+                    </g>
+                  </svg>
+                  <p class="text-[10px] text-[#C8A4B4] leading-tight">
+                    {{ handTracking.cameraError() ? 'Camera blocked — fallback skeleton' : 'Start webcam for 60 FPS hand cues' }}
+                  </p>
+                </div>
+              }
+            </div>
+
+            <div class="px-2.5 py-1.5 flex items-center justify-between gap-2 bg-[#240C14]/75 border-t border-[#D49A3A]/25">
+              <button
+                type="button"
+                (click)="toggleCamera()"
+                class="w-full py-1 rounded-md text-[11px] font-semibold transition"
+                [ngClass]="
+                  handTracking.cameraActive()
+                    ? 'bg-rose-900/70 hover:bg-rose-800 text-[#FCE7F3] border border-rose-400/30'
+                    : 'bg-[#F59E0B] hover:bg-[#D97706] text-[#240C14]'
+                "
+              >
+                {{ handTracking.cameraActive() ? 'Stop Camera' : 'Start Camera' }}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Simulate Gestures Bar -->
+        <div class="jaipur-glass rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p class="text-xs uppercase tracking-wider text-[#C8A4B4] font-semibold">Simulate Gestures</p>
+            <p class="text-[11px] text-[#C8A4B4]/80">
+              Trigger puppet choreography & live {{ stageConfig().display_name }} AI narration
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button
+              type="button"
+              (click)="triggerGesture('namaste')"
+              class="px-3.5 py-2 rounded-lg border text-xs sm:text-sm font-medium transition"
+              [ngClass]="
+                activeCue() === 'namaste'
+                  ? 'bg-[#F59E0B] text-[#240C14] border-[#F59E0B] font-semibold shadow-gold'
+                  : 'bg-[#4A1828]/80 text-[#FFFDF9] border-[#D49A3A]/45 hover:border-[#F59E0B]'
+              "
+            >
+              🙏 Namaste / Pranam
+            </button>
+            <button
+              type="button"
+              (click)="triggerGesture('wave')"
+              class="px-3.5 py-2 rounded-lg border text-xs sm:text-sm font-medium transition"
+              [ngClass]="
+                activeCue() === 'wave'
+                  ? 'bg-[#F59E0B] text-[#240C14] border-[#F59E0B] font-semibold shadow-gold'
+                  : 'bg-[#4A1828]/80 text-[#FFFDF9] border-[#D49A3A]/45 hover:border-[#F59E0B]'
+              "
+            >
+              👋 Wave
+            </button>
+            <button
+              type="button"
+              (click)="triggerGesture('spin')"
+              class="px-3.5 py-2 rounded-lg border text-xs sm:text-sm font-medium transition"
+              [ngClass]="
+                activeCue() === 'spin'
+                  ? 'bg-[#F59E0B] text-[#240C14] border-[#F59E0B] font-semibold shadow-gold'
+                  : 'bg-[#4A1828]/80 text-[#FFFDF9] border-[#D49A3A]/45 hover:border-[#F59E0B]'
+              "
+            >
+              🌀 Spin
+            </button>
+            <button
+              type="button"
+              (click)="triggerGesture('folk-dance')"
+              class="px-3.5 py-2 rounded-lg border text-xs sm:text-sm font-medium transition"
+              [ngClass]="
+                activeCue() === 'folk-dance'
+                  ? 'bg-[#F59E0B] text-[#240C14] border-[#F59E0B] font-semibold shadow-gold'
+                  : 'bg-[#4A1828]/80 text-[#FFFDF9] border-[#D49A3A]/45 hover:border-[#F59E0B]'
+              "
+            >
+              💃 Folk Dance
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive Jaipur Cultural Quiz Card -->
+        @if (activeQuiz; as quiz) {
+          <div class="jaipur-glass rounded-xl p-4 border border-[#D49A3A]/40">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-[#F59E0B]">
+                Jaipur Heritage Quiz • Question {{ (currentQuizIndex() % stageConfig().quizzes.length) + 1 }}/{{ stageConfig().quizzes.length }}
+              </span>
+              <button
+                type="button"
+                (click)="nextQuiz()"
+                class="text-xs text-[#FCE7F3] hover:text-[#F59E0B] underline underline-offset-4"
+              >
+                Next Question →
+              </button>
+            </div>
+            <p class="text-sm font-medium text-[#FFFDF9] mb-3">{{ quiz.question_hi_en }}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              @for (opt of quiz.options_json; track $index) {
+                <button
+                  type="button"
+                  (click)="selectQuizOption($index)"
+                  class="text-left px-3 py-2 rounded-lg border text-xs transition"
+                  [ngClass]="
+                    selectedQuizOption() === null
+                      ? 'bg-[#4A1828]/60 border-[#D49A3A]/35 text-[#FCE7F3] hover:border-[#F59E0B]'
+                      : $index === quiz.correct_option
+                        ? 'bg-emerald-900/60 border-emerald-400 text-emerald-100 font-semibold'
+                        : selectedQuizOption() === $index
+                          ? 'bg-rose-900/70 border-rose-400 text-rose-100'
+                          : 'bg-[#38121E]/50 border-[#D49A3A]/20 text-[#C8A4B4]'
+                  "
+                >
+                  {{ opt }}
+                </button>
+              }
+            </div>
+            @if (selectedQuizOption() !== null) {
+              <p class="mt-2.5 text-xs text-[#FDE68A] bg-[#240C14]/70 rounded-lg px-3 py-2 border border-[#D49A3A]/30">
+                {{ quiz.explanation }}
+              </p>
+            }
+          </div>
+        }
+      </section>
+
+      <!-- RIGHT SIDEBAR (35%) -->
+      <aside class="w-full lg:w-[35%] flex flex-col gap-4">
+        <!-- Hardik AI Companion Card -->
+        <div class="jaipur-glass rounded-2xl p-5 flex flex-col gap-4 shadow-card">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-[#F59E0B]/20 border border-[#F59E0B]/60 text-[#F59E0B] text-xs font-semibold">
+                  {{ stageConfig().display_name }}
+                </span>
+                <span class="tabular-metric text-[11px] text-[#C8A4B4]">
+                  {{ activeModelUsed() }}
+                </span>
+              </div>
+              <h2 class="font-heritage text-2xl font-bold text-[#FFFDF9] mt-1">
+                {{ stageConfig().display_name }} — Your AI Kathputli Sutradhar
+              </h2>
+            </div>
+
+            <button
+              type="button"
+              (click)="speech.toggleMute()"
+              class="px-2.5 py-1.5 rounded-lg border border-[#D49A3A]/45 bg-[#4A1828]/80 text-xs text-[#FCE7F3] hover:border-[#F59E0B] transition shrink-0"
+              [title]="speech.voiceMuted() ? 'Unmute Indian Voice' : 'Mute Indian Voice'"
+            >
+              {{ speech.voiceMuted() ? '🔇 Muted' : '🔊 ' + speech.activeVoiceLabel() }}
+            </button>
+          </div>
+
+          <!-- Language Selector (Strictly Hindi, Rajasthani, English only; Hindi default) -->
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-[#240C14]/70 border border-[#D49A3A]/30 rounded-xl px-3 py-2">
+            <span class="text-[11px] text-[#C8A4B4]">भाषा / Language:</span>
+            <div class="flex items-center gap-1.5">
+              <button
+                type="button"
+                (click)="selectedLanguage.set('hindi')"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-medium border transition"
+                [ngClass]="
+                  selectedLanguage() === 'hindi'
+                    ? 'bg-[#F59E0B] text-[#240C14] border-[#F59E0B] font-semibold'
+                    : 'bg-[#38121E] text-[#FCE7F3] border-[#D49A3A]/35 hover:border-[#F59E0B]'
+                "
+              >
+                हिन्दी (Default)
+              </button>
+              <button
+                type="button"
+                (click)="selectedLanguage.set('rajasthani')"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-medium border transition"
+                [ngClass]="
+                  selectedLanguage() === 'rajasthani'
+                    ? 'bg-[#F59E0B] text-[#240C14] border-[#F59E0B] font-semibold'
+                    : 'bg-[#38121E] text-[#FCE7F3] border-[#D49A3A]/35 hover:border-[#F59E0B]'
+                "
+              >
+                राजस्थानी
+              </button>
+              <button
+                type="button"
+                (click)="selectedLanguage.set('english')"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-medium border transition"
+                [ngClass]="
+                  selectedLanguage() === 'english'
+                    ? 'bg-[#F59E0B] text-[#240C14] border-[#F59E0B] font-semibold'
+                    : 'bg-[#38121E] text-[#FCE7F3] border-[#D49A3A]/35 hover:border-[#F59E0B]'
+                "
+              >
+                English
+              </button>
+            </div>
+          </div>
+
+          @if (speech.availableIndianVoices().length > 1) {
+            <div class="flex items-center justify-between gap-2 text-[11px] px-1">
+              <span class="text-[#C8A4B4]">Indian Voice:</span>
+              <select
+                [ngModel]="speech.selectedVoiceURI()"
+                (ngModelChange)="speech.setVoiceByURI($event)"
+                class="max-w-[220px] rounded-lg bg-[#240C14]/90 border border-[#D49A3A]/35 px-2 py-1 text-[11px] text-[#FCE7F3] focus:outline-none focus:border-[#F59E0B]"
+              >
+                @for (v of speech.availableIndianVoices(); track v.voiceURI) {
+                  <option [value]="v.voiceURI">{{ v.name }} ({{ v.lang }})</option>
+                }
+              </select>
+            </div>
+          }
+
+          <!-- Animated Voice Waveform Visualizer -->
+          <div
+            class="h-12 rounded-xl bg-[#240C14]/85 border border-[#D49A3A]/30 px-4 flex items-center justify-between gap-1.5"
+          >
+            @for (bar of waveformBars; track bar) {
+              <div
+                class="w-1.5 rounded-full bg-gradient-to-t from-[#D97706] to-[#F59E0B] transition-all duration-150"
+                [ngClass]="isStreaming() || speech.isSpeaking() ? 'wave-bar-active h-8' : 'h-2 opacity-40'"
+                [style.animation-delay]="(bar * 70) + 'ms'"
+              ></div>
+            }
+          </div>
+
+          <!-- Live Hindi / Hinglish Transcript Bubble -->
+          <div
+            class="min-h-[150px] max-h-[220px] overflow-y-auto rounded-xl bg-[#4A1828]/70 border border-[#D49A3A]/35 p-4 text-sm leading-relaxed text-[#FFFDF9]"
+          >
+            @if (isStreaming() && !transcript()) {
+              <span class="text-[#F59E0B] animate-pulse">
+                {{ stageConfig().display_name }} soch rahe hain... (Local Ollama streaming)
+              </span>
+            } @else {
+              <p class="whitespace-pre-wrap">{{ transcript() }}</p>
+            }
+          </div>
+
+          @if (statusMessage()) {
+            <p class="text-xs text-[#F59E0B] bg-[#240C14]/80 border border-[#F59E0B]/40 rounded-lg px-3 py-2">
+              {{ statusMessage() }}
+            </p>
+          }
+
+          <!-- Push-to-Talk + Quick Chat Input -->
+          <div class="flex flex-col gap-2.5">
+            <div class="flex gap-2">
+              <button
+                type="button"
+                (click)="toggleMic()"
+                class="px-3.5 py-2.5 rounded-xl border text-xs font-semibold transition shrink-0"
+                [ngClass]="
+                  speech.isListening()
+                    ? 'bg-rose-600 border-rose-300 text-white animate-pulse'
+                    : 'bg-[#4A1828] border-[#D49A3A]/50 text-[#FCE7F3] hover:border-[#F59E0B]'
+                "
+              >
+                {{ speech.isListening() ? '🎙 Listening...' : '🎙 Push-to-Talk' }}
+              </button>
+
+              <form (ngSubmit)="sendChatMessage()" class="flex-1 flex gap-2">
+                <input
+                  type="text"
+                  name="chatInput"
+                  [(ngModel)]="chatInput"
+                  placeholder="Ask Hardik in Hindi / English..."
+                  class="w-full rounded-xl bg-[#240C14]/90 border border-[#D49A3A]/45 px-3 py-2 text-sm text-[#FFFDF9] placeholder-[#C8A4B4]/65 focus:outline-none focus:border-[#F59E0B]"
+                />
+                <button
+                  type="submit"
+                  [disabled]="!chatInput.trim() || isStreaming()"
+                  class="px-4 py-2 rounded-xl bg-gradient-to-r from-[#F59E0B] to-[#D97706] text-[#240C14] text-sm font-semibold disabled:opacity-45 hover:brightness-110 transition"
+                >
+                  Send
+                </button>
+              </form>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-[#C8A4B4] px-1">
+              <span>Session: <strong class="tabular-metric text-[#FCE7F3]">{{ ws.sessionCode() }}</strong></span>
+              <span class="tabular-metric">Temp: {{ stageConfig().temperature }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- "How Hardik AI Works Live" Telemetry Widget -->
+        <div class="jaipur-glass rounded-2xl p-5 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-heritage text-xl font-bold text-[#FFFDF9]">
+              How {{ stageConfig().display_name }} AI Works Live
+            </h3>
+            <span class="tabular-metric text-[11px] px-2 py-0.5 rounded bg-[#240C14] border border-[#D49A3A]/35 text-[#F59E0B]">
+              4-Stage Pipeline
+            </span>
+          </div>
+
+          <div class="space-y-2.5 text-xs">
+            <!-- Step 1 -->
+            <div
+              class="flex items-center justify-between rounded-xl px-3 py-2.5 border transition"
+              [ngClass]="
+                pipelineStep === 1 || handTracking.cameraActive()
+                  ? 'bg-[#4A1828]/85 border-[#F59E0B]/70 text-[#FFFDF9]'
+                  : 'bg-[#240C14]/65 border-[#D49A3A]/25 text-[#C8A4B4]'
+              "
+            >
+              <span>1. Webcam MediaPipe 60 FPS</span>
+              <span class="tabular-metric text-[#F59E0B]">
+                {{ handTracking.cameraActive() ? handTracking.fps() + ' FPS • ' + handTracking.handsDetected() + ' hand(s)' : 'Standby / Sim' }}
+              </span>
+            </div>
+
+            <!-- Step 2 -->
+            <div
+              class="flex items-center justify-between rounded-xl px-3 py-2.5 border transition"
+              [ngClass]="
+                pipelineStep === 2
+                  ? 'bg-[#4A1828]/85 border-[#F59E0B]/70 text-[#FFFDF9]'
+                  : 'bg-[#240C14]/65 border-[#D49A3A]/25 text-[#C8A4B4]'
+              "
+            >
+              <span>2. Gesture Text Cue</span>
+              <span class="tabular-metric uppercase text-[#FCE7F3]">{{ lastCueLabel() }}</span>
+            </div>
+
+            <!-- Step 3 -->
+            <div
+              class="flex items-center justify-between rounded-xl px-3 py-2.5 border transition"
+              [ngClass]="
+                pipelineStep === 3
+                  ? 'bg-[#4A1828]/85 border-[#F59E0B]/70 text-[#FFFDF9]'
+                  : 'bg-[#240C14]/65 border-[#D49A3A]/25 text-[#C8A4B4]'
+              "
+            >
+              <span>3. {{ stageConfig().display_name }} AI (Ollama)</span>
+              <span class="tabular-metric text-[#F59E0B]">
+                @if (isStreaming()) {
+                  Streaming...
+                } @else if (lastLatencyMs() !== null) {
+                  {{ lastLatencyMs() }} ms
+                } @else {
+                  Ready
+                }
+              </span>
+            </div>
+
+            <!-- Step 4 -->
+            <div
+              class="flex items-center justify-between rounded-xl px-3 py-2.5 border transition"
+              [ngClass]="
+                pipelineStep === 4
+                  ? 'bg-[#4A1828]/85 border-[#F59E0B]/70 text-[#FFFDF9]'
+                  : 'bg-[#240C14]/65 border-[#D49A3A]/25 text-[#C8A4B4]'
+              "
+            >
+              <span>4. Hindi Voice TTS</span>
+              <span class="tabular-metric text-[#FCE7F3]">
+                {{ speech.voiceMuted() ? 'Muted' : speech.isSpeaking() ? 'Speaking (hi-IN)' : 'Armed' }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Slide-Over Explainer Drawer: "How Hardik AI Works" -->
+  @if (drawerOpen()) {
+    <div class="fixed inset-0 z-50 flex justify-end bg-black/65 backdrop-blur-sm" (click)="drawerOpen.set(false)">
+      <div
+        class="w-full max-w-md h-full bg-[#240C14] border-l border-[#D49A3A]/50 p-6 overflow-y-auto shadow-card flex flex-col gap-5"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="flex items-center justify-between border-b border-[#D49A3A]/30 pb-3">
+          <h2 class="font-heritage text-2xl font-bold text-[#FFFDF9]">
+            How {{ stageConfig().display_name }} AI Works
+          </h2>
+          <button
+            type="button"
+            (click)="drawerOpen.set(false)"
+            class="px-2.5 py-1 rounded-lg border border-[#D49A3A]/40 text-xs text-[#FCE7F3] hover:bg-[#4A1828]"
+          >
+            Close ✕
+          </button>
+        </div>
+
+        <div class="space-y-4 text-sm text-[#FCE7F3] leading-relaxed">
+          <div class="jaipur-glass rounded-xl p-4">
+            <h3 class="font-heritage text-lg font-bold text-[#F59E0B] mb-1">1. Browser Vision at 60 FPS</h3>
+            <p class="text-xs text-[#C8A4B4]">
+              Your webcam stream stays 100% in your browser. Google MediaPipe Hands WASM extracts 21 3D hand landmarks in real time and recognizes gestures: two hands close for <strong>Namaste</strong>, open palm for <strong>Wave</strong>, index finger up for <strong>Spin</strong>, and peace sign for <strong>Folk Dance</strong>.
+            </p>
+          </div>
+          <div class="jaipur-glass rounded-xl p-4">
+            <h3 class="font-heritage text-lg font-bold text-[#F59E0B] mb-1">2. Local Ollama Storytelling</h3>
+            <p class="text-xs text-[#C8A4B4]">
+              Cues travel over WebSockets (<code class="text-[#FFFDF9]">/ws/stage</code>) to FastAPI, which invokes your local Ollama server using the live model, temperature, and Jaipur cultural system prompt managed in PostgreSQL.
+            </p>
+          </div>
+          <div class="jaipur-glass rounded-xl p-4">
+            <h3 class="font-heritage text-lg font-bold text-[#F59E0B] mb-1">3. Hindi Voice & Telemetry</h3>
+            <p class="text-xs text-[#C8A4B4]">
+              Responses stream back word-by-word, are narrated aloud via Web Speech API (<code class="text-[#FFFDF9]">hi-IN</code>), and every interaction latency is logged in PostgreSQL for the Admin Control Room.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>
