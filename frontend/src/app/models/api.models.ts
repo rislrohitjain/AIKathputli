@@ -26,6 +26,14 @@ export interface StageConfig {
   quizzes: CulturalQuiz[];
 }
 
+export interface StageChatResponse {
+  ollama_connected: boolean;
+  model_used: string;
+  latency_ms: number;
+  response: string;
+  reason?: string;
+}
+
 export interface LoginResponse {
   access_token: string;
   token_type: string;
@@ -101,8 +109,43 @@ export interface LogsPaginated {
   page_size: number;
 }
 
+export interface PuppetPosePacket {
+  pelvis: [number, number];
+  spine_tilt: number;
+  head_tilt: number;
+  head_nod: number;
+  yaw_phase: number;
+  crossbar_tilt: number;
+  skirt_flare: number;
+  jaw_open: number;
+  l_wrist: [number, number];
+  r_wrist: [number, number];
+  l_foot: [number, number];
+  r_foot: [number, number];
+}
+
+export interface RigFramePacket {
+  type: "rig_frame";
+  timestamp_ms: number;
+  state_trigger: string;
+  dance_interval: string;
+  tempo_bpm: number;
+  puppets: {
+    sutradhar: PuppetPosePacket;
+    nrityangana: PuppetPosePacket;
+  };
+}
+
 export interface StageWsEvent {
-  type: "session_ready" | "inference_start" | "token" | "inference_complete" | "error" | "pong";
+  type:
+    | "session_ready"
+    | "inference_start"
+    | "token"
+    | "inference_complete"
+    | "rig_frame"
+    | "pose_state_trigger"
+    | "error"
+    | "pong";
   session_code?: string;
   display_name?: string;
   active_model?: string;
@@ -113,4 +156,14 @@ export interface StageWsEvent {
   response?: string;
   latency_ms?: number;
   message?: string;
+  state_trigger?: string;
+  dance_interval?: string;
+  tempo_bpm?: number;
+  timestamp_ms?: number;
+  pose_state?: string;
+  puppets?: {
+    sutradhar: PuppetPosePacket;
+    nrityangana: PuppetPosePacket;
+  };
+  rig?: RigFramePacket;
 }

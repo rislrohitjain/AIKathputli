@@ -5,7 +5,7 @@
   "outputDirectory": "dist/aikatputli-frontend/browser",
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
   ]

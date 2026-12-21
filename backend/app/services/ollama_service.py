@@ -103,18 +103,20 @@ class OllamaService:
         system_prompt: str,
         user_prompt: str,
         temperature: float,
+        history: list[dict[str, str]] | None = None,
     ) -> AsyncGenerator[dict[str, Any], None]:
         """Stream tokens from Ollama /api/chat and emit final timing summary."""
         resolved_model = await self.resolve_model_name(model)
         started = time.perf_counter()
+        messages: list[dict[str, str]] = [{"role": "system", "content": system_prompt}]
+        if history:
+            messages.extend(history[-4:])
+        messages.append({"role": "user", "content": user_prompt})
         payload = {
             "model": resolved_model,
             "stream": True,
             "options": {"temperature": float(temperature)},
-            "messages": [
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_prompt},
-            ],
+            "messages": messages,
         }
         full_text_parts: list[str] = []
 

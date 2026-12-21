@@ -3,6 +3,7 @@ from fastapi.testclient import TestClient
 from app.core.config import Settings
 from app.core.security import create_access_token, decode_access_token, hash_password, verify_password
 from app.main import app
+from app.services.kinematics_service import kinematics_service
 
 
 def test_password_hashing_roundtrip() -> None:
@@ -45,4 +46,20 @@ def test_admin_overview_requires_auth() -> None:
     client = TestClient(app, raise_server_exceptions=False)
     resp = client.get("/api/admin/overview")
     assert resp.status_code == 401
+
+
+def test_kinematics_rig_frame_streams_joint_coordinates() -> None:
+    frame = kinematics_service.build_rig_frame("folk-dance", elapsed_s=0.45)
+    assert frame["type"] == "rig_frame"
+    assert frame["state_trigger"] == "folk-dance"
+    assert frame["tempo_bpm"] > 0
+    for role in ("sutradhar", "nrityangana"):
+        pose = frame["puppets"][role]
+        assert len(pose["pelvis"]) == 2
+        assert len(pose["l_wrist"]) == 2
+        assert len(pose["r_wrist"]) == 2
+        assert len(pose["l_foot"]) == 2
+        assert len(pose["r_foot"]) == 2
+        assert "image" not in pose
+
 

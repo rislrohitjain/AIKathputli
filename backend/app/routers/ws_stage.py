@@ -1,6 +1,8 @@
+import asyncio
 import json
 import logging
 import random
+import time
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
@@ -9,6 +11,7 @@ from sqlalchemy import select
 from app.core.config import settings
 from app.core.database import AsyncSessionLocal
 from app.models.entities import AIConfig, GestureLog, GuestSession
+from app.services.kinematics_service import kinematics_service
 from app.services.ollama_service import ollama_service
 from app.services.seed import DEFAULT_HARDIK_PROMPT
 
@@ -17,39 +20,34 @@ router = APIRouter(tags=["websocket"])
 
 GESTURE_PROMPTS: dict[str, str] = {
     "namaste": (
-        "अतिथि ने अभी दोनों हाथ जोड़कर नमस्ते और प्रणाम किया है। "
-        "हार्दिक के रूप में शुद्ध और आत्मीय देवनागरी हिन्दी में 'खम्मा घणी' और 'जय जिनेंद्र' कहकर "
-        "लहरिया सूत्रधार व बांधनी नृत्यांगना की ओर से उनका हार्दिक स्वागत करें।"
+        "अतिथि ने नमस्ते का इशारा किया है। हार्दिक के रूप में 1 छोटे वाक्य में सादर प्रणाम कहें।"
     ),
     "wave": (
-        "अतिथि ने मंच की ओर हाथ हिलाकर अभिवादन (Wave) किया है। "
-        "मधुर देवनागरी हिन्दी में मुस्कुराते हुए उत्तर दें और उन्हें जयपुर की किसी धरोहर या नृत्य का आनंद लेने को कहें।"
+        "अतिथि ने मंच की ओर हाथ हिलाया (Wave) है। बिना किसी स्वागत भाषण या 'क्या पूछना है' के, 1 छोटे मज़ेदार वाक्य में कठपुतली अंदाज़ में प्रतिक्रिया दें।"
     ),
     "spin": (
-        "अतिथि के इशारे पर कठपुतलियां शाही चक्कर (Spin) लगा रही हैं। "
-        "देवनागरी हिन्दी में लहरिया पगड़ी और बांधनी घाघरे की सुंदर घूम का वर्णन 2 छोटे वाक्यों में करें।"
+        "कठपुतलियां अभी तेज़ शाही चक्कर (Spin) लगा रही हैं। बिना स्वागत किए सीधे 1-2 छोटे वाक्यों में लहरिया पगड़ी और बांधनी घाघरे की घूम पर टिप्पणी करें।"
     ),
     "folk-dance": (
-        "अतिथि ने राजस्थानी लोक नृत्य (Folk Dance) शुरू किया है। "
-        "ढोलक और सारंगी की थाप पर बांधनी नृत्यांगना के घूमर नृत्य का वर्णन आत्मीय देवनागरी हिन्दी में करें।"
+        "मंच पर अभी राजस्थानी लोक नृत्य (Folk Dance) चल रहा है। बिना स्वागत दोहराए सीधे 1-2 छोटे ऊर्जावान वाक्यों में ढोलक और घूमर की ताल का वर्णन करें।"
     ),
 }
 
 ALLOWED_LANGUAGE_RULES: dict[str, str] = {
     "hindi": (
-        "LANGUAGE RULE: Reply strictly in natural spoken Devanagari Hindi (हिन्दी) with warm Rajasthani "
-        "greetings like खम्मा घणी. Do NOT use any language other than Hindi, Rajasthani, or English. "
-        "Write plain spoken text only (no markdown, no asterisks, no emojis)."
+        "LANGUAGE RULE: Reply strictly in natural spoken Devanagari Hindi (हिन्दी). "
+        "Do NOT repeat welcome speeches ('स्वागत है', 'खम्मा घणी', 'पधारो म्हारे देस', 'कुछ पूछें') again and again. "
+        "Answer directly in 1-2 crisp sentences (plain text only, no markdown, no asterisks, no emojis)."
     ),
     "rajasthani": (
-        "LANGUAGE RULE: Reply strictly in warm Rajasthani (राजस्थानी / मारवाड़ी-ढूंढाड़ी in Devanagari script). "
-        "Do NOT use any language other than Hindi, Rajasthani, or English. "
-        "Write plain spoken text only (no markdown, no asterisks, no emojis)."
+        "LANGUAGE RULE: Reply strictly in natural Rajasthani (राजस्थानी in Devanagari script). "
+        "Do NOT repeat welcome speeches ('पधारो म्हारे देस', 'स्वागत है') again and again. "
+        "Answer directly in 1-2 crisp sentences (plain text only, no markdown, no asterisks, no emojis)."
     ),
     "english": (
-        "LANGUAGE RULE: Reply strictly in warm Indian English with occasional Jaipur heritage greetings "
-        "like Khamma Ghani. Do NOT use any language other than Hindi, Rajasthani, or English. "
-        "Write plain spoken text only (no markdown, no asterisks, no emojis)."
+        "LANGUAGE RULE: Reply strictly in natural Indian English. "
+        "Do NOT repeat welcome speeches or 'ask me anything' again and again. "
+        "Answer directly in 1-2 crisp sentences (plain text only, no markdown, no asterisks, no emojis)."
     ),
 }
 
@@ -146,6 +144,46 @@ async def stage_websocket(websocket: WebSocket) -> None:
         }
     )
 
+    rig_state = {"state": "idle", "started_at": time.monotonic(), "token_pulse": 0.0}
+    rig_task: asyncio.Task[None] | None = None
+    chat_history: list[dict[str, str]] = []
+
+    async def _send_rig_burst(duration_s: float = 3.5) -> None:
+        deadline = time.monotonic() + duration_s
+        try:
+            while time.monotonic() < deadline:
+                elapsed = time.monotonic() - rig_state["started_at"]
+                frame = kinematics_service.build_rig_frame(
+                    state=rig_state["state"],
+                    elapsed_s=elapsed,
+                    token_pulse=rig_state["token_pulse"],
+                )
+                await websocket.send_json(frame)
+                rig_state["token_pulse"] = max(0.0, rig_state["token_pulse"] - 0.18)
+                await asyncio.sleep(0.05)  # 20 Hz skeletal coordinate stream
+        except asyncio.CancelledError:
+            return
+        except Exception:
+            return
+
+    async def _trigger_state(next_state: str, burst_s: float = 4.0) -> None:
+        nonlocal rig_task
+        rig_state["state"] = next_state
+        rig_state["started_at"] = time.monotonic()
+        if rig_task and not rig_task.done():
+            rig_task.cancel()
+        await websocket.send_json(
+            {
+                "type": "pose_state_trigger",
+                "state_trigger": next_state,
+                "rig": kinematics_service.build_rig_frame(next_state, 0.0, rig_state["token_pulse"]),
+            }
+        )
+        rig_task = asyncio.create_task(_send_rig_burst(burst_s))
+
+    # Stream initial idle skeletal coordinate pose on connect
+    await _trigger_state("idle", burst_s=0.6)
+
     try:
         while True:
             raw_text = await websocket.receive_text()
@@ -165,6 +203,12 @@ async def stage_websocket(websocket: WebSocket) -> None:
                 await websocket.send_json({"type": "pong"})
                 continue
 
+            if msg_type == "state_trigger":
+                next_state = (data.get("state") or "idle").strip().lower()
+                burst = float(data.get("duration_s") or 4.0)
+                await _trigger_state(next_state, burst_s=min(12.0, max(0.5, burst)))
+                continue
+
             if not cue:
                 cue = "chat"
 
@@ -175,11 +219,21 @@ async def stage_websocket(websocket: WebSocket) -> None:
             else:
                 prompt_input = GESTURE_PROMPTS.get(
                     cue,
-                    "अतिथि का हार्दिक स्वागत देवनागरी हिन्दी में 2 मधुर वाक्यों में करें।",
+                    "अतिथि की बात का 1-2 छोटे सजीव वाक्यों में सीधा उत्तर दें।",
                 )
 
             display_name, active_model, temperature, system_prompt = await _get_live_ai_config()
-            effective_system_prompt = f"{system_prompt}\n\n{ALLOWED_LANGUAGE_RULES[requested_lang]}"
+            anti_repeat_note = (
+                "Context: The show is already underway; do NOT welcome the guest again."
+                if chat_history
+                else ""
+            )
+            effective_system_prompt = (
+                f"{system_prompt}\n\n{ALLOWED_LANGUAGE_RULES[requested_lang]}\n{anti_repeat_note}".strip()
+            )
+
+            initial_pose_state = cue if cue in ("namaste", "wave", "spin", "folk-dance") else "thinking"
+            await _trigger_state(initial_pose_state, burst_s=10.0)
 
             await websocket.send_json(
                 {
@@ -195,14 +249,20 @@ async def stage_websocket(websocket: WebSocket) -> None:
                 final_text = ""
                 final_model = active_model
                 final_latency = 0
+                switched_to_speaking = False
 
                 async for event in ollama_service.stream_chat(
                     model=active_model,
                     system_prompt=effective_system_prompt,
                     user_prompt=prompt_input,
                     temperature=temperature,
+                    history=chat_history,
                 ):
                     if event["type"] == "token":
+                        rig_state["token_pulse"] = 1.0
+                        if not switched_to_speaking and cue == "chat":
+                            switched_to_speaking = True
+                            await _trigger_state("speaking", burst_s=8.0)
                         await websocket.send_json(
                             {
                                 "type": "token",
@@ -217,10 +277,12 @@ async def stage_websocket(websocket: WebSocket) -> None:
                         final_latency = event["latency_ms"]
 
                 if not final_text:
-                    final_text = (
-                        "खम्मा घणी! जयपुर के इस रंगमंच पर आपका हार्दिक स्वागत है। "
-                        "कृपया हाथ का इशारा करें या अपना प्रश्न पूछें!"
-                    )
+                    final_text = "देखिए, कठपुतलियां ताल पर थिरक रही हैं!"
+
+                chat_history.append({"role": "user", "content": prompt_input})
+                chat_history.append({"role": "assistant", "content": final_text})
+                if len(chat_history) > 4:
+                    del chat_history[:-4]
 
                 await _save_gesture_log(
                     session_id=session_id,
@@ -240,9 +302,11 @@ async def stage_websocket(websocket: WebSocket) -> None:
                         "model_used": final_model,
                         "latency_ms": final_latency,
                         "response": final_text,
+                        "pose_state": cue if cue in ("namaste", "wave", "spin", "folk-dance") else "speaking",
                     }
                 )
             except Exception as exc:
+                await _trigger_state("idle", burst_s=0.5)
                 await websocket.send_json(
                     {
                         "type": "error",
@@ -251,4 +315,6 @@ async def stage_websocket(websocket: WebSocket) -> None:
                     }
                 )
     except WebSocketDisconnect:
+        if rig_task and not rig_task.done():
+            rig_task.cancel()
         return

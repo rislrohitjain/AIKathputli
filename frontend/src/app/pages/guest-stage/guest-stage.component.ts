@@ -3,11 +3,15 @@ import { Component, ElementRef, OnDestroy, OnInit, ViewChild, inject, signal } f
 import { FormsModule } from "@angular/forms";
 import { RouterLink } from "@angular/router";
 import { Subscription } from "rxjs";
+import { HeritageStagesComponent } from "../../components/heritage-stages/heritage-stages.component";
 import { PuppetStageComponent } from "../../components/puppet-stage/puppet-stage.component";
-import { CulturalQuiz, GestureCue, StageConfig } from "../../models/api.models";
+import { StageActionDrawerComponent } from "../../components/stage-action-drawer/stage-action-drawer.component";
+import { HeritageStage } from "../../data/heritage-stages";
+import { CulturalQuiz, GestureCue, OllamaModelInfo, StageConfig } from "../../models/api.models";
 import { ApiService } from "../../services/api.service";
 import { FolkAudioService } from "../../services/folk-audio.service";
 import { HandTrackingService } from "../../services/hand-tracking.service";
+import { HeritageStageService } from "../../services/heritage-stage.service";
 import { SpeechService, StageLanguage } from "../../services/speech.service";
 import { StageWsService } from "../../services/stage-ws.service";
 
@@ -70,47 +74,39 @@ const FALLBACK_QUIZZES: CulturalQuiz[] = [
 
 const CLOUD_RESPONSES: Record<StageLanguage, Record<string, string>> = {
   hindi: {
-    namaste:
-      "खम्मा घणी और जय जिनेंद्र! आपके नमस्ते से लहरिया सूत्रधार और बांधनी नृत्यांगना बहुत प्रसन्न हैं। गुलाबी नगरी जयपुर के इस डिजिटल रंगमंच पर आपका हार्दिक स्वागत है।",
-    wave:
-      "नमस्ते मित्र! पधारो म्हारे देस। मैं हार्दिक हूँ, और आप मुझसे जयपुर के हवा महल, कठपुतली कला या सांगानेर के प्राचीन जैन मंदिरों के बारे में कुछ भी पूछ सकते हैं।",
-    spin:
-      "वाह! एक शाही चक्कर में लहरिया पगड़ी हवा में लहरा उठी, मानो हवा महल के नौ सौ तिरपन झरोखों से ठंडी पुरवाई चल पड़ी हो।",
-    "folk-dance":
-      "ताल और घुंघरू की झंकार गूंज उठी है! देखिए, हमारी बांधनी नृत्यांगना ढोलक की थाप पर सुंदर राजस्थानी घूमर नृत्य प्रस्तुत कर रही हैं।",
-    chat:
-      "खम्मा घणी! जयपुर की समृद्ध धरोहर, जंतर मंतर, आमेर किला और पारंपरिक कठपुतली कला आज भी आपकी तरह जिज्ञासु अतिथियों से जीवंत रहती है।",
+    namaste: "खम्मा घणी! दोनों कठपुतलियों का सादर प्रणाम।",
+    wave: "वाह! देखिए लहरिया सूत्रधार ने हाथ उठाकर जवाब दिया है।",
+    spin: "झूम उठा रंगमंच! लहरिया पगड़ी और बांधनी घाघरा तेज़ घूम रहे हैं।",
+    "folk-dance": "ढोलक और घुंघरू की थाप पर शानदार राजस्थानी घूमर शुरू!",
+    chat: "जयपुर के हवा महल, आमेर और कठपुतली कला की कहानी यहीं जीवंत है।",
   },
   rajasthani: {
-    namaste:
-      "खम्मा घणी सा, पधारो म्हारे देस! म्हारा लहरिया सूत्रधार और बांधनी नृत्यांगना आपरो हाथ जोड़ ने स्वागत करे है।",
-    wave:
-      "घणी खम्मा! जयपुर री गुलाबी नगरी सूं हार्दिक आपरो आदर सत्कार करे है। कठपुतली रो खेल और मारवाड़ री बात सुणने खातिर तैयार हो जाओ सा।",
-    spin:
-      "वाह सा वाह! एक घूमेर चक्कर में लहरिया पाग लहराई, जाणै आमेर री हवा बगिया में बही होवे।",
-    "folk-dance":
-      "ढोलक और सारंगी री मीठी धुन बाज रही है, अर म्हारी बांधनी नृत्यांगना घूमर री ताल पर थिरक रही है सा!",
-    chat:
-      "घणी खम्मा सा! म्हारा जयपुर री विरासत, हवा महल और जैन मंदिरों री शिल्पकला री बात सुण ने मन हरषा जावे है।",
+    namaste: "खम्मा घणी सा! लहरिया अर बांधनी कठपुतली रो घणो प्रणाम।",
+    wave: "वाह सा! सूत्रधार हाथ हिलाय ने आप सूं बतियावे है।",
+    spin: "गजब चक्कर! लहरिया पाग अर घाघरो फटाफट घूमे है सा।",
+    "folk-dance": "ढोलक री थाप माथे बांधनी नृत्यांगना धमाचौकड़ी घूमर नाचे है!",
+    chat: "म्हारे जयपुर री धरोहर अर कठपुतली री कला री बात ही निराली है सा।",
   },
   english: {
-    namaste:
-      "Khamma Ghani and warm Jaipur greetings! Leheriya Sutradhar and Bandhani Nrityangana bow with respect to welcome you to our Pink City puppet theatre.",
-    wave:
-      "Hello from Jaipur! I am Hardik, your Kathputli Sutradhar. Feel free to trigger a folk dance or ask me about Hawa Mahal, Amer Fort, or Sanganer's Jain heritage.",
-    spin:
-      "Splendid twirl! Look at the saffron Leheriya turban swirl like the cool breeze flowing through Hawa Mahal's 953 jharokha windows.",
-    "folk-dance":
-      "Listen to the rhythm of the dholak and ghungroo! Bandhani Nrityangana is performing a joyful Rajasthani Ghoomar celebration on stage.",
-    chat:
-      "Khamma Ghani! Jaipur's royal architecture, sacred Jain craftsmanship, and wooden Kathputli artistry come alive through your curiosity.",
+    namaste: "Khamma Ghani! Respectful bows from Leheriya and Bandhani.",
+    wave: "Look at Sutradhar waving right back with a brisk string flick!",
+    spin: "What a crisp twirl! The saffron turban and mirror-work skirt spin fast.",
+    "folk-dance": "Dholak beats are up — Bandhani Nrityangana breaks into fast Ghoomar!",
+    chat: "From Hawa Mahal's 953 jharokhas to carved mango-wood puppets, Jaipur heritage is live.",
   },
 };
 
 @Component({
   selector: "app-guest-stage",
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, PuppetStageComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    RouterLink,
+    PuppetStageComponent,
+    HeritageStagesComponent,
+    StageActionDrawerComponent,
+  ],
   templateUrl: "./guest-stage.component.html",
 })
 export class GuestStageComponent implements OnInit, OnDestroy {
@@ -119,6 +115,7 @@ export class GuestStageComponent implements OnInit, OnDestroy {
   readonly handTracking = inject(HandTrackingService);
   readonly speech = inject(SpeechService);
   readonly folkAudio = inject(FolkAudioService);
+  readonly heritage = inject(HeritageStageService);
 
   @ViewChild("webcamVideo") webcamVideo?: ElementRef<HTMLVideoElement>;
   @ViewChild("landmarkCanvas") landmarkCanvas?: ElementRef<HTMLCanvasElement>;
@@ -141,12 +138,20 @@ export class GuestStageComponent implements OnInit, OnDestroy {
   readonly lastLatencyMs = signal<number | null>(null);
   readonly activeModelUsed = signal<string>("llama3.2");
   readonly transcript = signal<string>(
-    "खम्मा घणी! मैं हार्दिक हूँ — जयपुर हेरिटेज एडिशन का AI कठपुतली सूत्रधार। हाथ से नमस्ते, वेव, स्पिन या लोक नृत्य का इशारा करें, या नीचे बटन दबाकर हमारे कठपुतली खेल का आनंद लें!"
+    "खम्मा घणी! मैं हार्दिक हूँ — बोलें या इशारा करें।"
   );
   readonly statusMessage = signal<string | null>(null);
   readonly drawerOpen = signal(false);
+  readonly ollamaLiveModalOpen = signal(false);
   readonly pipMinimized = signal(false);
   readonly stageLayoutMode = signal<"pip" | "split">("pip");
+
+  readonly availableOllamaModels = signal<OllamaModelInfo[]>([]);
+  liveOllamaUrl = "";
+  liveOllamaApiKey = "";
+  liveOllamaModel = "";
+  readonly ollamaTestStatus = signal<string | null>(null);
+  private cloudChatHistory: Array<{ role: string; content: string }> = [];
 
   togglePipMinimized(): void {
     this.pipMinimized.update((v) => !v);
@@ -167,20 +172,16 @@ export class GuestStageComponent implements OnInit, OnDestroy {
   readonly waveformBars = Array.from({ length: 16 }, (_, i) => i);
 
   ngOnInit(): void {
-    this.api.getStageConfig().subscribe({
-      next: (cfg) => {
-        this.stageConfig.set(cfg);
-        this.activeModelUsed.set(cfg.active_model);
-      },
-      error: () => {
-        this.stageConfig.update((c) => ({
-          ...c,
-          ollama_connected: false,
-          quizzes: c.quizzes.length ? c.quizzes : FALLBACK_QUIZZES,
-        }));
-        this.activeModelUsed.set("Cloud Stage");
-      },
-    });
+    try {
+      this.liveOllamaUrl = localStorage.getItem("aikatputli_live_ollama_url") || "";
+      this.liveOllamaApiKey = localStorage.getItem("aikatputli_live_ollama_api_key") || "";
+      this.liveOllamaModel = localStorage.getItem("aikatputli_live_ollama_model") || "";
+    } catch {
+      // Ignore storage failures
+    }
+
+    this.loadStageConfig();
+    this.refreshLiveOllamaModels();
 
     this.ws.connect();
     this.wsSub = this.ws.events$.subscribe((ev) => {
@@ -230,7 +231,17 @@ export class GuestStageComponent implements OnInit, OnDestroy {
     const file = input.files?.[0];
     if (file) {
       this.folkAudio.playLocalFile(file);
+      this.ws.sendStateTrigger("folk-dance", 8.0);
       input.value = "";
+    }
+  }
+
+  playFolkPreset(trackId: "ghoomar" | "kesariya" | "kalbeliya"): void {
+    this.folkAudio.playPresetTrack(trackId);
+    if (this.folkAudio.isPlaying()) {
+      this.ws.sendStateTrigger("folk-dance", 10.0);
+    } else {
+      this.ws.sendStateTrigger("idle", 1.0);
     }
   }
 
@@ -249,6 +260,66 @@ export class GuestStageComponent implements OnInit, OnDestroy {
     });
   }
 
+  loadStageConfig(): void {
+    this.api.getStageConfig(this.liveOllamaUrl, this.liveOllamaApiKey).subscribe({
+      next: (cfg) => {
+        const effectiveModel = this.liveOllamaModel || cfg.active_model;
+        this.stageConfig.set({ ...cfg, active_model: effectiveModel });
+        this.activeModelUsed.set(effectiveModel);
+      },
+      error: () => {
+        this.stageConfig.update((c) => ({
+          ...c,
+          ollama_connected: false,
+          quizzes: c.quizzes.length ? c.quizzes : FALLBACK_QUIZZES,
+        }));
+        this.activeModelUsed.set(this.liveOllamaModel || "Cloud Stage");
+      },
+    });
+  }
+
+  refreshLiveOllamaModels(): void {
+    this.api.getPublicOllamaModels(this.liveOllamaUrl, this.liveOllamaApiKey).subscribe({
+      next: (models) => {
+        this.availableOllamaModels.set(models);
+        if (!this.liveOllamaModel && models.length) {
+          this.liveOllamaModel = this.stageConfig().active_model || models[0].name;
+        }
+      },
+      error: () => {},
+    });
+  }
+
+  saveLiveOllamaSettings(): void {
+    try {
+      localStorage.setItem("aikatputli_live_ollama_url", this.liveOllamaUrl.trim());
+      localStorage.setItem("aikatputli_live_ollama_api_key", this.liveOllamaApiKey.trim());
+      localStorage.setItem("aikatputli_live_ollama_model", this.liveOllamaModel.trim());
+    } catch {
+      // Ignore storage errors
+    }
+    this.ollamaTestStatus.set("Testing Ollama connection...");
+    if (this.liveOllamaModel.trim()) {
+      this.activeModelUsed.set(this.liveOllamaModel.trim());
+    }
+    this.refreshLiveOllamaModels();
+    this.api.getStageConfig(this.liveOllamaUrl, this.liveOllamaApiKey).subscribe({
+      next: (cfg) => {
+        const chosen = this.liveOllamaModel.trim() || cfg.active_model;
+        this.stageConfig.set({ ...cfg, active_model: chosen });
+        this.activeModelUsed.set(chosen);
+        this.ollamaTestStatus.set(
+          cfg.ollama_connected
+            ? `Connected live to ${chosen}`
+            : "Saved settings — waiting for OLLAMA_API_KEY / tunnel URL or local Ollama."
+        );
+      },
+      error: () => {
+        this.ollamaTestStatus.set("Could not reach /api/stage/config");
+      },
+    });
+  }
+
   triggerGesture(cue: GestureCue): void {
     this.activeCue.set(cue);
     this.lastCueLabel.set(cue);
@@ -259,7 +330,7 @@ export class GuestStageComponent implements OnInit, OnDestroy {
 
     const sent = this.ws.sendGestureOrChat(cue, "", this.selectedLanguage());
     if (!sent) {
-      this.runCloudFallbackResponse(cue);
+      this.runHttpStageChat(cue, "");
     }
   }
 
@@ -274,24 +345,101 @@ export class GuestStageComponent implements OnInit, OnDestroy {
     }, 10000);
 
     const sent = this.ws.sendGestureOrChat("chat", text, this.selectedLanguage());
-    if (sent) {
-      this.chatInput = "";
-    } else {
-      this.chatInput = "";
-      this.runCloudFallbackResponse("chat");
+    this.chatInput = "";
+    if (!sent) {
+      this.runHttpStageChat("chat", text);
     }
   }
 
-  private runCloudFallbackResponse(cue: string): void {
+  private runHttpStageChat(cue: string, text: string): void {
+    const lang = this.selectedLanguage();
+    this.isStreaming.set(true);
+    this.statusMessage.set(null);
+
+    this.api
+      .stageChat({
+        gesture_cue: cue,
+        text,
+        language: lang,
+        model: this.liveOllamaModel.trim() || this.stageConfig().active_model,
+        ollama_url: this.liveOllamaUrl.trim() || undefined,
+        ollama_api_key: this.liveOllamaApiKey.trim() || undefined,
+        history: this.cloudChatHistory,
+      })
+      .subscribe({
+        next: (res) => {
+          this.isStreaming.set(false);
+          if (res.ollama_connected && res.response) {
+            this.stageConfig.update((c) => ({ ...c, ollama_connected: true }));
+            this.activeModelUsed.set(res.model_used);
+            this.lastLatencyMs.set(res.latency_ms);
+            this.transcript.set(res.response);
+            this.cloudChatHistory.push(
+              { role: "user", content: text || `[Gesture: ${cue}]` },
+              { role: "assistant", content: res.response }
+            );
+            if (this.cloudChatHistory.length > 4) {
+              this.cloudChatHistory = this.cloudChatHistory.slice(-4);
+            }
+            this.speech.speak(res.response, lang);
+          } else {
+            this.runCloudFallbackResponse(cue, res.reason);
+          }
+        },
+        error: () => {
+          this.isStreaming.set(false);
+          this.runCloudFallbackResponse(cue);
+        },
+      });
+  }
+
+  private runCloudFallbackResponse(cue: string, reason?: string): void {
     const lang = this.selectedLanguage();
     const reply = CLOUD_RESPONSES[lang]?.[cue] ?? CLOUD_RESPONSES[lang]["chat"];
-    this.statusMessage.set(null);
+    this.statusMessage.set(
+      reason ? "Stage fallback active — open 'Ollama Live' in header to connect a model." : null
+    );
     this.lastLatencyMs.set(42);
     this.transcript.set(reply);
     this.speech.speak(reply, lang);
   }
 
+  stopFolkAudio(): void {
+    this.folkAudio.stop();
+    this.ws.sendStateTrigger("idle", 1.0);
+  }
+
+  onStageLaunched(stage: HeritageStage): void {
+    if (stage.enableBeatSync && !this.folkAudio.isPlaying()) {
+      this.folkAudio.playPresetTrack(stage.royalGoldTheme ? "kesariya" : "ghoomar");
+      this.ws.sendStateTrigger("folk-dance", 8.0);
+    } else if (stage.enableQuickDemo) {
+      this.startQuickMiniShow();
+    } else if (stage.enableGroupSync) {
+      this.activeCue.set("folk-dance");
+      this.ws.sendStateTrigger("folk-dance", 8.0);
+    }
+  }
+
+  startQuickMiniShow(): void {
+    this.heritage.triggerQuickDemo((cue) => {
+      this.activeCue.set(cue);
+      this.lastCueLabel.set(cue);
+      this.ws.sendStateTrigger(cue, 3.5);
+    });
+  }
+
+  generateTheatreScript(promptText: string): void {
+    this.activeCue.set("chat");
+    this.lastCueLabel.set("theatre script");
+    const sent = this.ws.sendGestureOrChat("chat", promptText, this.selectedLanguage());
+    if (!sent) {
+      this.runHttpStageChat("chat", promptText);
+    }
+  }
+
   toggleMic(): void {
+    this.ws.sendStateTrigger("listening", 5.0);
     this.speech.startListening(
       (spokenText) => {
         this.chatInput = spokenText;

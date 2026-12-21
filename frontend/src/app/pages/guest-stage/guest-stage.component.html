@@ -1,22 +1,72 @@
 <div class="min-h-screen flex flex-col">
+  <!-- Top Owner & Heritage Ribbon -->
+  <div class="border-b border-[#D49A3A]/25 bg-[#17060C]/95 text-[11px] text-[#C8A4B4]">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-8 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 truncate">
+        <span class="text-[#F59E0B] font-semibold">Jaipur Heritage Edition</span>
+        <span class="hidden sm:inline text-[#D49A3A]">•</span>
+        <span class="hidden sm:inline">
+          Created &amp; Owned by
+          <a
+            href="https://rohitjain-resume.vercel.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-[#FFFDF9] hover:text-[#F59E0B] underline underline-offset-2 font-medium transition"
+          >
+            Rohit Jain
+          </a>
+        </span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="tabular-metric text-[#FDE68A]">
+          {{ stageConfig().display_name }} AI • {{ activeModelUsed() }}
+        </span>
+        <span class="text-[#D49A3A] hidden sm:inline">•</span>
+        <a
+          href="https://rohitjain-resume.vercel.app/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-[#F59E0B] hover:text-[#FFFDF9] font-medium transition"
+        >
+          rohitjain-resume.vercel.app ↗
+        </a>
+      </div>
+    </div>
+  </div>
+
   <!-- Top Navbar -->
   <header class="sticky top-0 z-40 border-b border-[#D49A3A]/35 bg-[#240C14]/88 backdrop-blur-md">
     <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <!-- Logo -->
+      <!-- Real Kathputli Brand Logo + Hardik AI Model Badge -->
       <div class="flex items-center gap-3 min-w-0">
         <div
-          class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#F59E0B] to-[#D97706] flex items-center justify-center shadow-gold shrink-0 text-[#240C14]"
+          class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#4A1828] to-[#240C14] border border-[#F59E0B]/70 flex items-center justify-center shadow-gold shrink-0 overflow-hidden"
         >
-          <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M12 2L15 8L21 9L16.5 13.5L17.5 20L12 17L6.5 20L7.5 13.5L3 9L9 8L12 2Z" />
+          <svg viewBox="0 0 64 64" class="w-9 h-9">
+            <line x1="14" y1="8" x2="50" y2="8" stroke="#F59E0B" stroke-width="3" stroke-linecap="round" />
+            <line x1="32" y1="8" x2="32" y2="16" stroke="#F5E6C8" stroke-width="1.5" />
+            <line x1="18" y1="8" x2="14" y2="44" stroke="#F5E6C8" stroke-width="1.3" stroke-dasharray="2 2" />
+            <line x1="46" y1="8" x2="50" y2="44" stroke="#F5E6C8" stroke-width="1.3" stroke-dasharray="2 2" />
+            <path d="M18,25 Q18,14 32,14 Q46,14 46,25 Q32,28 18,25 Z" fill="#F59E0B" stroke="#FFFDF9" stroke-width="1" />
+            <path d="M21,21 Q32,16 43,21" fill="none" stroke="#9F1239" stroke-width="2" />
+            <ellipse cx="32" cy="34" rx="10.5" ry="11.5" fill="#E39763" stroke="#5C230C" stroke-width="1.2" />
+            <circle cx="28" cy="33" r="1.4" fill="#1C080F" />
+            <circle cx="36" cy="33" r="1.4" fill="#1C080F" />
+            <path d="M25,38 Q28.5,35.5 32,38 Q35.5,35.5 39,38" fill="none" stroke="#1C080F" stroke-width="1.5" stroke-linecap="round" />
+            <path d="M20,46 L44,46 L48,56 L16,56 Z" fill="#9F1239" stroke="#F59E0B" stroke-width="1.4" />
           </svg>
         </div>
         <div class="truncate">
-          <h1 class="font-heritage text-xl sm:text-2xl font-bold tracking-wide text-[#FFFDF9] leading-tight truncate">
-            AI Kathputli — Jaipur Heritage Edition
-          </h1>
+          <div class="flex items-center gap-2">
+            <h1 class="font-heritage text-xl sm:text-2xl font-bold tracking-wide text-[#FFFDF9] leading-tight truncate">
+              AI Kathputli
+            </h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full bg-[#F59E0B]/15 border border-[#F59E0B]/55 text-[11px] font-semibold text-[#F59E0B] tabular-metric">
+              {{ stageConfig().display_name }} AI • {{ activeModelUsed() }}
+            </span>
+          </div>
           <p class="text-[11px] text-[#C8A4B4] hidden sm:block">
-            Real-Time Rajasthani Puppet Theatre • MediaPipe 60 FPS • Local Ollama AI
+            Canvas 2D IK Rigging • MediaPipe 60 FPS • Local Ollama AI • by Rohit Jain
           </p>
         </div>
       </div>
@@ -24,7 +74,7 @@
       <!-- Right Actions -->
       <div class="flex items-center gap-2.5 shrink-0">
         <div
-          class="hidden md:inline-flex items-center gap-2 px-3 py-1.5 rounded-full jaipur-glass text-xs font-medium"
+          class="hidden xl:inline-flex items-center gap-2 px-3 py-1.5 rounded-full jaipur-glass text-xs font-medium"
         >
           <span
             class="w-2 h-2 rounded-full"
@@ -35,17 +85,25 @@
             "
           ></span>
           <span class="text-[#FCE7F3]">
-            {{ stageConfig().display_name }} AI •
+            {{ stageConfig().display_name }} AI ({{ activeModelUsed() }}) •
             {{ stageConfig().ollama_connected && ws.connected() ? 'Local Ollama Active' : 'Jaipur Stage Ready' }}
           </span>
         </div>
 
         <button
           type="button"
+          (click)="ollamaLiveModalOpen.set(true)"
+          class="px-3 py-1.5 rounded-lg border border-emerald-400/45 bg-emerald-950/60 hover:bg-emerald-900/70 text-xs sm:text-sm font-medium text-emerald-100 transition"
+        >
+          🔌 Ollama Live
+        </button>
+
+        <button
+          type="button"
           (click)="drawerOpen.set(true)"
           class="px-3 py-1.5 rounded-lg border border-[#D49A3A]/50 bg-[#38121E]/80 hover:bg-[#4A1828] text-xs sm:text-sm font-medium text-[#FCE7F3] transition"
         >
-          How {{ stageConfig().display_name }} AI Works
+          ✨ AI Skills &amp; Models
         </button>
 
         <a
@@ -122,6 +180,10 @@
               [songTitle]="folkAudio.currentTrackTitle()"
               [beatEnergy]="folkAudio.beatEnergy()"
               [trebleEnergy]="folkAudio.trebleEnergy()"
+              [isBeatHit]="folkAudio.isBeatHit()"
+              [fingerControl]="handTracking.fingerControl()"
+              [backendRigFrame]="ws.latestRigFrame()"
+              [lastLatencyMs]="lastLatencyMs()"
             ></app-puppet-stage>
           </div>
 
@@ -281,7 +343,7 @@
                 </div>
                 <button
                   type="button"
-                  (click)="folkAudio.stop()"
+                  (click)="stopFolkAudio()"
                   class="px-2.5 py-1 rounded-lg bg-rose-900/80 border border-rose-400/45 text-[11px] font-semibold text-rose-100 hover:bg-rose-800"
                 >
                   ⏹ Stop
@@ -294,7 +356,7 @@
             @for (t of folkAudio.tracks; track t.id) {
               <button
                 type="button"
-                (click)="folkAudio.playPresetTrack(t.id)"
+                (click)="playFolkPreset(t.id)"
                 class="px-3 py-1.5 rounded-lg border text-xs font-medium transition"
                 [ngClass]="
                   folkAudio.activeTrackId() === t.id
@@ -439,8 +501,8 @@
                   {{ activeModelUsed() }}
                 </span>
               </div>
-              <h2 class="font-heritage text-2xl font-bold text-[#FFFDF9] mt-1">
-                {{ stageConfig().display_name }} — Your AI Kathputli Sutradhar
+              <h2 class="font-heritage text-xl font-bold text-[#FFFDF9] mt-1">
+                {{ stageConfig().display_name }} — AI Kathputli Sutradhar
               </h2>
             </div>
 
@@ -527,7 +589,7 @@
 
           <!-- Live Hindi / Hinglish Transcript Bubble -->
           <div
-            class="min-h-[150px] max-h-[220px] overflow-y-auto rounded-xl bg-[#4A1828]/70 border border-[#D49A3A]/35 p-4 text-sm leading-relaxed text-[#FFFDF9]"
+            class="min-h-[96px] max-h-[190px] overflow-y-auto rounded-xl bg-[#4A1828]/70 border border-[#D49A3A]/35 p-3.5 text-sm leading-relaxed text-[#FFFDF9]"
           >
             @if (isStreaming() && !transcript()) {
               <span class="text-[#F59E0B] animate-pulse">
@@ -663,47 +725,275 @@
         </div>
       </aside>
     </div>
+
+    <!-- Contextual Active Heritage Stage Controls & Top 10 Rajasthan Heritage Stage Modes -->
+    <div class="mt-6 space-y-5">
+      <app-stage-action-drawer
+        [lastLatencyMs]="lastLatencyMs()"
+        (generateScript)="generateTheatreScript($event)"
+        (playQuickDemo)="startQuickMiniShow()"
+        (triggerCue)="triggerGesture($event)"
+      ></app-stage-action-drawer>
+
+      <app-heritage-stages
+        (stageLaunched)="onStageLaunched($event)"
+      ></app-heritage-stages>
+    </div>
   </main>
 
-  <!-- Slide-Over Explainer Drawer: "How Hardik AI Works" -->
+  <!-- Bottom Footer: Owner Credit, Resume Link & AI Engine Summary -->
+  <footer class="mt-6 border-t border-[#D49A3A]/35 bg-[#17060C]/95 backdrop-blur-md">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#C8A4B4]">
+      <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+        <span class="font-heritage text-base font-bold text-[#FFFDF9]">AI Kathputli</span>
+        <span class="text-[#D49A3A]">•</span>
+        <span>
+          Owned &amp; Built by
+          <a
+            href="https://rohitjain-resume.vercel.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-[#F59E0B] hover:text-[#FFFDF9] font-semibold underline underline-offset-2 transition"
+          >
+            Rohit Jain
+          </a>
+        </span>
+        <span class="text-[#D49A3A]">•</span>
+        <a
+          href="https://rohitjain-resume.vercel.app/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="tabular-metric text-[#FCE7F3] hover:text-[#F59E0B] transition"
+        >
+          https://rohitjain-resume.vercel.app/
+        </a>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <span class="px-2.5 py-1 rounded-full bg-[#38121E] border border-[#D49A3A]/40 tabular-metric text-[11px] text-[#FDE68A]">
+          {{ stageConfig().display_name }} AI • {{ activeModelUsed() }}
+        </span>
+        <button
+          type="button"
+          (click)="drawerOpen.set(true)"
+          class="px-3 py-1 rounded-lg border border-[#D49A3A]/45 bg-[#240C14] hover:bg-[#4A1828] text-[11px] text-[#FCE7F3] transition"
+        >
+          View All AI Skills &amp; Models
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Centered AI Skills, Models & Architecture Popup -->
   @if (drawerOpen()) {
-    <div class="fixed inset-0 z-50 flex justify-end bg-black/65 backdrop-blur-sm" (click)="drawerOpen.set(false)">
+    <div
+      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+      (click)="drawerOpen.set(false)"
+    >
       <div
-        class="w-full max-w-md h-full bg-[#240C14] border-l border-[#D49A3A]/50 p-6 overflow-y-auto shadow-card flex flex-col gap-5"
+        class="w-full max-w-3xl max-h-[88vh] bg-[#240C14] border border-[#D49A3A]/60 rounded-2xl p-6 overflow-y-auto shadow-card flex flex-col gap-5"
         (click)="$event.stopPropagation()"
       >
-        <div class="flex items-center justify-between border-b border-[#D49A3A]/30 pb-3">
-          <h2 class="font-heritage text-2xl font-bold text-[#FFFDF9]">
-            How {{ stageConfig().display_name }} AI Works
-          </h2>
+        <div class="flex items-start justify-between gap-3 border-b border-[#D49A3A]/35 pb-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-[#F59E0B]/20 border border-[#F59E0B]/60 text-[11px] font-semibold text-[#F59E0B] tabular-metric">
+                {{ stageConfig().display_name }} AI • {{ activeModelUsed() }}
+              </span>
+              <span class="text-[11px] text-[#C8A4B4]">Owner: Rohit Jain</span>
+            </div>
+            <h2 class="font-heritage text-2xl sm:text-3xl font-bold text-[#FFFDF9] mt-1">
+              {{ stageConfig().display_name }} AI — Multi-Modal Skills &amp; Models
+            </h2>
+          </div>
           <button
             type="button"
             (click)="drawerOpen.set(false)"
-            class="px-2.5 py-1 rounded-lg border border-[#D49A3A]/40 text-xs text-[#FCE7F3] hover:bg-[#4A1828]"
+            class="px-3 py-1.5 rounded-lg border border-[#D49A3A]/45 text-xs text-[#FCE7F3] hover:bg-[#4A1828] shrink-0"
           >
             Close ✕
           </button>
         </div>
 
-        <div class="space-y-4 text-sm text-[#FCE7F3] leading-relaxed">
-          <div class="jaipur-glass rounded-xl p-4">
-            <h3 class="font-heritage text-lg font-bold text-[#F59E0B] mb-1">1. Browser Vision at 60 FPS</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-[#FCE7F3]">
+          <!-- 1. Vision AI -->
+          <div class="jaipur-glass rounded-xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="font-heritage text-xl font-bold text-[#F59E0B]">👁️ Vision &amp; Finger Tracking</h3>
+              <span class="tabular-metric text-[10px] px-2 py-0.5 rounded bg-[#240C14] border border-[#D49A3A]/35 text-[#FDE68A]">
+                60 FPS WASM
+              </span>
+            </div>
+            <p class="text-xs text-[#C8A4B4] leading-relaxed">
+              Browser-native <strong class="text-[#FFFDF9]">MediaPipe Hands (hand_landmarker.task)</strong> tracks 21 3D hand landmarks per hand with zero cloud upload, driving real-time finger-to-rassi string steering and gesture classification (<code class="text-[#FFFDF9]">namaste</code>, <code class="text-[#FFFDF9]">wave</code>, <code class="text-[#FFFDF9]">spin</code>, <code class="text-[#FFFDF9]">folk-dance</code>).
+            </p>
+            <div class="flex flex-wrap gap-1.5 pt-1 text-[10px] tabular-metric">
+              <span class="px-2 py-0.5 rounded bg-[#38121E] border border-[#D49A3A]/35 text-[#FCE7F3]">&#64;mediapipe/tasks-vision</span>
+              <span class="px-2 py-0.5 rounded bg-[#38121E] border border-[#D49A3A]/35 text-[#FCE7F3]">21-Point Hand Skeleton</span>
+            </div>
+          </div>
+
+          <!-- 2. Text & Cultural LLM -->
+          <div class="jaipur-glass rounded-xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="font-heritage text-xl font-bold text-[#F59E0B]">🧠 Text &amp; Cultural LLM</h3>
+              <span class="tabular-metric text-[10px] px-2 py-0.5 rounded bg-[#240C14] border border-[#D49A3A]/35 text-emerald-300">
+                {{ activeModelUsed() }}
+              </span>
+            </div>
+            <p class="text-xs text-[#C8A4B4] leading-relaxed">
+              Powered by local <strong class="text-[#FFFDF9]">Ollama</strong> (<code class="text-[#FFFDF9]">/api/chat</code>) streaming over FastAPI WebSockets. Speaks strictly in <strong class="text-[#FFFDF9]">Hindi, Rajasthani &amp; English</strong> with Jaipur &amp; Jain heritage storytelling tuned by PostgreSQL persona prompts.
+            </p>
+            <div class="flex flex-wrap gap-1.5 pt-1 text-[10px] tabular-metric">
+              <span class="px-2 py-0.5 rounded bg-[#38121E] border border-[#D49A3A]/35 text-[#F59E0B]">llama3.2 / llama3.2:1b</span>
+              <span class="px-2 py-0.5 rounded bg-[#38121E] border border-[#D49A3A]/35 text-[#FCE7F3]">gemma2</span>
+              <span class="px-2 py-0.5 rounded bg-[#38121E] border border-[#D49A3A]/35 text-[#FCE7F3]">qwen2.5</span>
+            </div>
+          </div>
+
+          <!-- 3. Audio, Voice & Beat Sync -->
+          <div class="jaipur-glass rounded-xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="font-heritage text-xl font-bold text-[#F59E0B]">🔊 Audio, Voice &amp; Beat Sync</h3>
+              <span class="tabular-metric text-[10px] px-2 py-0.5 rounded bg-[#240C14] border border-[#D49A3A]/35 text-[#FDE68A]">
+                Web Audio + TTS/STT
+              </span>
+            </div>
+            <p class="text-xs text-[#C8A4B4] leading-relaxed">
+              Real-time <strong class="text-[#FFFDF9]">Web Audio AnalyserNode (FFT)</strong> detects bass dholak hits &amp; treble ghungroo energy to pulse procedural jumps. <strong class="text-[#FFFDF9]">Indian Voice TTS (hi-IN / en-IN)</strong> and <strong class="text-[#FFFDF9]">Push-to-Talk STT</strong> power natural Hindi voice conversation.
+            </p>
+            <div class="flex flex-wrap gap-1.5 pt-1 text-[10px] tabular-metric">
+              <span class="px-2 py-0.5 rounded bg-[#38121E] border border-[#D49A3A]/35 text-[#FCE7F3]">Web Speech hi-IN</span>
+              <span class="px-2 py-0.5 rounded bg-[#38121E] border border-[#D49A3A]/35 text-[#FCE7F3]">FFT Beat Analyser</span>
+              <span class="px-2 py-0.5 rounded bg-[#38121E] border border-[#D49A3A]/35 text-[#FCE7F3]">Folk Dholak Synth</span>
+            </div>
+          </div>
+
+          <!-- 4. Scripting, Rigging & Backend -->
+          <div class="jaipur-glass rounded-xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="font-heritage text-xl font-bold text-[#F59E0B]">🎬 Scripting, IK Rig &amp; Data</h3>
+              <span class="tabular-metric text-[10px] px-2 py-0.5 rounded bg-[#240C14] border border-[#D49A3A]/35 text-[#FDE68A]">
+                Canvas 2D + FastAPI
+              </span>
+            </div>
+            <p class="text-xs text-[#C8A4B4] leading-relaxed">
+              Python <code class="text-[#FFFDF9]">KinematicsService</code> streams 20 Hz joint coordinates (<code class="text-[#FFFDF9]">rig_frame</code>) into an Angular <strong class="text-[#FFFDF9]">2nd-order Spring-Damper + 2-Bone IK</strong> skeletal rig rendered in Canvas 2D with kamar, hip rock, eye gaze &amp; cloth inertia, backed by PostgreSQL telemetry.
+            </p>
+            <div class="flex flex-wrap gap-1.5 pt-1 text-[10px] tabular-metric">
+              <span class="px-2 py-0.5 rounded bg-[#38121E] border border-[#D49A3A]/35 text-[#FCE7F3]">FastAPI WS /ws/stage</span>
+              <span class="px-2 py-0.5 rounded bg-[#38121E] border border-[#D49A3A]/35 text-[#FCE7F3]">2-Bone IK + Springs</span>
+              <span class="px-2 py-0.5 rounded bg-[#38121E] border border-[#D49A3A]/35 text-[#FCE7F3]">PostgreSQL</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-[#D49A3A]/30 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#C8A4B4]">
+          <span>
+            Architected &amp; Owned by <strong class="text-[#FFFDF9]">Rohit Jain</strong>
+          </span>
+          <a
+            href="https://rohitjain-resume.vercel.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="px-3.5 py-1.5 rounded-lg bg-[#F59E0B]/15 border border-[#F59E0B]/60 text-[#F59E0B] hover:bg-[#F59E0B] hover:text-[#240C14] font-semibold transition"
+          >
+            Visit Portfolio: rohitjain-resume.vercel.app ↗
+          </a>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Live Ollama Connection & Model Selector Modal -->
+  @if (ollamaLiveModalOpen()) {
+    <div
+      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+      (click)="ollamaLiveModalOpen.set(false)"
+    >
+      <div
+        class="w-full max-w-lg bg-[#240C14] border border-[#D49A3A]/60 rounded-2xl p-6 shadow-card flex flex-col gap-4"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="flex items-start justify-between gap-3 border-b border-[#D49A3A]/30 pb-3">
+          <div>
+            <h2 class="font-heritage text-2xl font-bold text-[#FFFDF9]">
+              🔌 Live Ollama Models Setup
+            </h2>
             <p class="text-xs text-[#C8A4B4]">
-              Your webcam stream stays 100% in your browser. Google MediaPipe Hands WASM extracts 21 3D hand landmarks in real time and recognizes gestures: two hands close for <strong>Namaste</strong>, open palm for <strong>Wave</strong>, index finger up for <strong>Spin</strong>, and peace sign for <strong>Folk Dance</strong>.
+              Connect Ollama Cloud (ollama.com) or your PC's tunneled Ollama endpoint.
             </p>
           </div>
-          <div class="jaipur-glass rounded-xl p-4">
-            <h3 class="font-heritage text-lg font-bold text-[#F59E0B] mb-1">2. Local Ollama Storytelling</h3>
-            <p class="text-xs text-[#C8A4B4]">
-              Cues travel over WebSockets (<code class="text-[#FFFDF9]">/ws/stage</code>) to FastAPI, which invokes your local Ollama server using the live model, temperature, and Jaipur cultural system prompt managed in PostgreSQL.
-            </p>
+          <button
+            type="button"
+            (click)="ollamaLiveModalOpen.set(false)"
+            class="px-2.5 py-1 rounded-lg border border-[#D49A3A]/45 text-xs text-[#FCE7F3] hover:bg-[#4A1828]"
+          >
+            Close ✕
+          </button>
+        </div>
+
+        <div class="space-y-3 text-xs">
+          <div>
+            <label class="block text-[#FDE68A] font-semibold mb-1">Active Ollama Model</label>
+            @if (availableOllamaModels().length) {
+              <select
+                [(ngModel)]="liveOllamaModel"
+                class="w-full rounded-xl bg-[#38121E] border border-[#D49A3A]/45 px-3 py-2 text-[#FFFDF9] focus:outline-none focus:border-[#F59E0B]"
+              >
+                @for (m of availableOllamaModels(); track m.name) {
+                  <option [value]="m.name">{{ m.name }}</option>
+                }
+              </select>
+            } @else {
+              <input
+                type="text"
+                [(ngModel)]="liveOllamaModel"
+                placeholder="gemma3:4b or llama3.2:1b"
+                class="w-full rounded-xl bg-[#38121E] border border-[#D49A3A]/45 px-3 py-2 text-[#FFFDF9] focus:outline-none focus:border-[#F59E0B]"
+              />
+            }
           </div>
-          <div class="jaipur-glass rounded-xl p-4">
-            <h3 class="font-heritage text-lg font-bold text-[#F59E0B] mb-1">3. Hindi Voice & Telemetry</h3>
-            <p class="text-xs text-[#C8A4B4]">
-              Responses stream back word-by-word, are narrated aloud via Web Speech API (<code class="text-[#FFFDF9]">hi-IN</code>), and every interaction latency is logged in PostgreSQL for the Admin Control Room.
-            </p>
+
+          <div>
+            <label class="block text-[#FDE68A] font-semibold mb-1">
+              Ollama Base URL (Optional — Tunnel or Ollama Cloud)
+            </label>
+            <input
+              type="text"
+              [(ngModel)]="liveOllamaUrl"
+              placeholder="https://ollama.com or https://your-tunnel.ngrok-free.app"
+              class="w-full rounded-xl bg-[#38121E] border border-[#D49A3A]/45 px-3 py-2 text-[#FFFDF9] placeholder:text-[#C8A4B4]/50 focus:outline-none focus:border-[#F59E0B]"
+            />
           </div>
+
+          <div>
+            <label class="block text-[#FDE68A] font-semibold mb-1">
+              Ollama API Key (for https://ollama.com Cloud Models)
+            </label>
+            <input
+              type="password"
+              [(ngModel)]="liveOllamaApiKey"
+              placeholder="Paste OLLAMA_API_KEY or set in Vercel Environment Variables"
+              class="w-full rounded-xl bg-[#38121E] border border-[#D49A3A]/45 px-3 py-2 text-[#FFFDF9] placeholder:text-[#C8A4B4]/50 focus:outline-none focus:border-[#F59E0B]"
+            />
+          </div>
+
+          @if (ollamaTestStatus()) {
+            <p class="rounded-lg bg-[#38121E] border border-[#D49A3A]/40 px-3 py-2 text-[#FDE68A]">
+              {{ ollamaTestStatus() }}
+            </p>
+          }
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-[#D49A3A]/30">
+          <button
+            type="button"
+            (click)="saveLiveOllamaSettings()"
+            class="px-4 py-2 rounded-xl bg-gradient-to-r from-[#F59E0B] to-[#D97706] text-[#240C14] text-xs font-bold shadow-gold hover:brightness-110 transition"
+          >
+            Save &amp; Test Live Ollama
+          </button>
         </div>
       </div>
     </div>

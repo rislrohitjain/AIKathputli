@@ -1,6 +1,6 @@
 import { Injectable, OnDestroy, signal } from "@angular/core";
 import { Subject } from "rxjs";
-import { StageWsEvent } from "../models/api.models";
+import { RigFramePacket, StageWsEvent } from "../models/api.models";
 
 @Injectable({ providedIn: "root" })
 export class StageWsService implements OnDestroy {
@@ -10,6 +10,8 @@ export class StageWsService implements OnDestroy {
 
   readonly connected = signal(false);
   readonly sessionCode = signal<string>(this.loadOrCreateSessionCode());
+  readonly latestRigFrame = signal<RigFramePacket | null>(null);
+  readonly latestStateTrigger = signal<string>("idle");
   readonly events$ = new Subject<StageWsEvent>();
 
   private loadOrCreateSessionCode(): string {
@@ -41,6 +43,13 @@ export class StageWsService implements OnDestroy {
         const parsed = JSON.parse(event.data) as StageWsEvent;
         if (parsed.session_code) {
           this.sessionCode.set(parsed.session_code);
+        }
+        if (parsed.type === "rig_frame" && parsed.puppets) {
+          this.latestRigFrame.set(parsed as RigFramePacket);
+          if (parsed.state_trigger) this.latestStateTrigger.set(parsed.state_trigger);
+        } else if (parsed.type === "pose_state_trigger") {
+          if (parsed.state_trigger) this.latestStateTrigger.set(parsed.state_trigger);
+          if (parsed.rig) this.latestRigFrame.set(parsed.rig);
         }
         this.events$.next(parsed);
       } catch {
@@ -75,6 +84,20 @@ export class StageWsService implements OnDestroy {
         gesture_cue: gestureCue,
         text,
         language,
+      })
+    );
+    return true;
+  }
+
+  sendStateTrigger(state: string, durationSeconds = 4.0): boolean {
+    if (!this.socket || this.socket.readyState !== WebSocket.OPEN) {
+      return false;
+    }
+    this.socket.send(
+      JSON.stringify({
+        type: "state_trigger",
+        state,
+        duration_s: durationSeconds,
       })
     );
     return true;

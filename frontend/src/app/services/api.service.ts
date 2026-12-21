@@ -1,4 +1,4 @@
-import { HttpClient, HttpParams } from "@angular/common/http";
+import { HttpClient, HttpHeaders, HttpParams } from "@angular/common/http";
 import { Injectable, inject } from "@angular/core";
 import { Observable } from "rxjs";
 import {
@@ -10,6 +10,7 @@ import {
   LogsPaginated,
   OllamaModelInfo,
   OllamaPullProgress,
+  StageChatResponse,
   StageConfig,
 } from "../models/api.models";
 import { AuthService } from "./auth.service";
@@ -19,8 +20,30 @@ export class ApiService {
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
 
-  getStageConfig(): Observable<StageConfig> {
-    return this.http.get<StageConfig>("/api/stage/config");
+  getStageConfig(ollamaUrl = "", ollamaApiKey = ""): Observable<StageConfig> {
+    let headers = new HttpHeaders();
+    if (ollamaUrl.trim()) headers = headers.set("x-ollama-url", ollamaUrl.trim());
+    if (ollamaApiKey.trim()) headers = headers.set("x-ollama-api-key", ollamaApiKey.trim());
+    return this.http.get<StageConfig>("/api/stage/config", { headers });
+  }
+
+  getPublicOllamaModels(ollamaUrl = "", ollamaApiKey = ""): Observable<OllamaModelInfo[]> {
+    let headers = new HttpHeaders();
+    if (ollamaUrl.trim()) headers = headers.set("x-ollama-url", ollamaUrl.trim());
+    if (ollamaApiKey.trim()) headers = headers.set("x-ollama-api-key", ollamaApiKey.trim());
+    return this.http.get<OllamaModelInfo[]>("/api/ollama/models", { headers });
+  }
+
+  stageChat(payload: {
+    gesture_cue: string;
+    text: string;
+    language: "hindi" | "rajasthani" | "english";
+    model?: string;
+    ollama_url?: string;
+    ollama_api_key?: string;
+    history?: Array<{ role: string; content: string }>;
+  }): Observable<StageChatResponse> {
+    return this.http.post<StageChatResponse>("/api/stage/chat", payload);
   }
 
   getOverview(): Observable<AdminOverview> {

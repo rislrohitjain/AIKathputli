@@ -2,6 +2,34 @@ import { Injectable, signal } from "@angular/core";
 import { FilesetResolver, HandLandmarker, NormalizedLandmark } from "@mediapipe/tasks-vision";
 import { GestureCue } from "../models/api.models";
 
+export interface FingerPuppetControl {
+  active: boolean;
+  handsCount: number;
+  /** -1..1 wrist/palm roll -> tilts Kattha crossbar & hips */
+  crossbarTilt: number;
+  /** 0..1 middle-finger / palm height -> lifts & bounces puppet body */
+  bodyLift: number;
+  /** -1..1 mirrored X hand position -> kamar / hip sway */
+  kamarSway: number;
+  /** 0..1 index finger curl/height -> left rassi hand pull */
+  lFingerPull: number;
+  /** 0..1 pinky/ring finger pull -> right rassi hand pull */
+  rFingerPull: number;
+  /** -1..1 head tilt from index vs ring finger difference */
+  headTilt: number;
+}
+
+const NEUTRAL_FINGER_CONTROL: FingerPuppetControl = {
+  active: false,
+  handsCount: 0,
+  crossbarTilt: 0,
+  bodyLift: 0,
+  kamarSway: 0,
+  lFingerPull: 0,
+  rFingerPull: 0,
+  headTilt: 0,
+};
+
 const HAND_CONNECTIONS: Array<[number, number]> = [
   [0, 1], [1, 2], [2, 3], [3, 4],
   [0, 5], [5, 6], [6, 7], [7, 8],
@@ -19,6 +47,7 @@ export class HandTrackingService {
   readonly handsDetected = signal(0);
   readonly lastDetectedCue = signal<GestureCue>("idle");
   readonly mediapipeReady = signal(false);
+  readonly fingerControl = signal<FingerPuppetControl>(NEUTRAL_FINGER_CONTROL);
 
   private handLandmarker: HandLandmarker | null = null;
   private stream: MediaStream | null = null;
@@ -110,6 +139,7 @@ export class HandTrackingService {
     this.cameraActive.set(false);
     this.fps.set(0);
     this.handsDetected.set(0);
+    this.fingerControl.set(NEUTRAL_FINGER_CONTROL);
   }
 
   private processFrame(
@@ -137,6 +167,7 @@ export class HandTrackingService {
     const results = this.handLandmarker.detectForVideo(videoEl, now);
     const landmarksList = results.landmarks ?? [];
     this.handsDetected.set(landmarksList.length);
+    this.fingerControl.set(this.extractFingerControl(landmarksList));
 
     this.drawLandmarks(canvasEl, landmarksList);
 
@@ -179,6 +210,71 @@ export class HandTrackingService {
         ctx.fill();
       }
     }
+  }
+
+  private extractFingerControl(hands: NormalizedLandmark[][]): FingerPuppetControl {
+    if (!hands.length) {
+      return NEUTRAL_FINGER_CONTROL;
+    }
+
+    const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
+    const lm = hands[0];
+    const wrist = lm[0];
+    const thumbTip = lm[4];
+    const indexMcp = lm[5];
+    const indexTip = lm[8];
+    const middleMcp = lm[9];
+    const middleTip = lm[12];
+    const pinkyMcp = lm[17];
+    const pinkyTip = lm[20];
+
+    // Mirrored X position of palm (-1 left .. +1 right) drives kamar/hip sway
+    const mirroredX = 1 - middleMcp.x;
+    const kamarSway = clamp((mirroredX - 0.5) * 2.2, -1, 1);
+
+    // Palm height in frame lifts the puppet body like pulling the central crown rassi
+    const bodyLift = clamp((0.78 - middleMcp.y) * 1.65, 0, 1);
+
+    // Finger extensions (0 = curled, 1 = raised/pulled up) steer left & right hand rassi strings
+    const indexPull = clamp((indexMcp.y - indexTip.y) * 4.2, 0, 1);
+    const middlePull = clamp((middleMcp.y - middleTip.y) * 4.0, 0, 1);
+    const pinkyPull = clamp((pinkyMcp.y - pinkyTip.y) * 4.4, 0, 1);
+    const thumbPull = clamp(Math.hypot(thumbTip.x - indexMcp.x, thumbTip.y - indexMcp.y) * 4.5, 0, 1);
+
+    // Wrist-to-knuckle roll tilts the Kattha crossbar & puppet head
+    const rollAngle = Math.atan2(pinkyMcp.y - indexMcp.y, (1 - pinkyMcp.x) - (1 - indexMcp.x));
+    const crossbarTilt = clamp(rollAngle * 0.7, -0.55, 0.55);
+
+    if (hands.length === 2) {
+      // Two-hand puppeteering: left hand steers left rassi, right hand steers right rassi
+      const h0 = hands[0];
+      const h1 = hands[1];
+      const leftH = (1 - h0[9].x) <= (1 - h1[9].x) ? h0 : h1;
+      const rightH = leftH === h0 ? h1 : h0;
+      const lPull = clamp((0.78 - leftH[8].y) * 1.8, 0, 1);
+      const rPull = clamp((0.78 - rightH[8].y) * 1.8, 0, 1);
+      return {
+        active: true,
+        handsCount: 2,
+        crossbarTilt: clamp((rPull - lPull) * 0.45, -0.45, 0.45),
+        bodyLift: clamp(((0.78 - leftH[9].y) + (0.78 - rightH[9].y)) * 0.85, 0, 1),
+        kamarSway: clamp((((1 - leftH[9].x) + (1 - rightH[9].x)) * 0.5 - 0.5) * 2.2, -1, 1),
+        lFingerPull: lPull,
+        rFingerPull: rPull,
+        headTilt: clamp((lPull - rPull) * 0.35, -0.32, 0.32),
+      };
+    }
+
+    return {
+      active: true,
+      handsCount: 1,
+      crossbarTilt,
+      bodyLift: clamp(bodyLift * 0.65 + middlePull * 0.35, 0, 1),
+      kamarSway,
+      lFingerPull: clamp(indexPull * 0.75 + thumbPull * 0.25, 0, 1),
+      rFingerPull: clamp(pinkyPull * 0.75 + middlePull * 0.25, 0, 1),
+      headTilt: clamp((indexPull - pinkyPull) * 0.32 + (wrist.x - middleMcp.x) * 0.8, -0.32, 0.32),
+    };
   }
 
   private classifyGesture(hands: NormalizedLandmark[][]): GestureCue | null {

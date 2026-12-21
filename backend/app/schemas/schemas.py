@@ -69,6 +69,22 @@ class StageConfigOut(BaseModel):
     quizzes: list[CulturalQuizOut]
 
 
+class StageChatRequest(BaseModel):
+    gesture_cue: str = "chat"
+    text: str = ""
+    language: str = "hindi"
+    model: Optional[str] = None
+    history: list[dict[str, str]] = Field(default_factory=list)
+
+
+class StageChatOut(BaseModel):
+    ollama_connected: bool
+    model_used: str
+    latency_ms: int
+    response: str
+    reason: Optional[str] = None
+
+
 class HealthOut(BaseModel):
     status: str
     service: str
