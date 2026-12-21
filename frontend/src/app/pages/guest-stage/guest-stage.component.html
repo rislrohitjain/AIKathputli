@@ -38,9 +38,13 @@
   <header class="sticky top-0 z-40 border-b border-[#D49A3A]/35 bg-[#240C14]/88 backdrop-blur-md">
     <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <!-- Real Kathputli Brand Logo + Hardik AI Model Badge -->
-      <div class="flex items-center gap-3 min-w-0">
+      <a
+        routerLink="/"
+        aria-label="AI Kathputli Home"
+        class="flex items-center gap-3 min-w-0 group focus:outline-none"
+      >
         <div
-          class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#4A1828] to-[#240C14] border border-[#F59E0B]/70 flex items-center justify-center shadow-gold shrink-0 overflow-hidden"
+          class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#4A1828] to-[#240C14] border border-[#F59E0B]/70 group-hover:border-[#F59E0B] flex items-center justify-center shadow-gold shrink-0 overflow-hidden transition"
         >
           <svg viewBox="0 0 64 64" class="w-9 h-9">
             <line x1="14" y1="8" x2="50" y2="8" stroke="#F59E0B" stroke-width="3" stroke-linecap="round" />
@@ -58,7 +62,7 @@
         </div>
         <div class="truncate">
           <div class="flex items-center gap-2">
-            <h1 class="font-heritage text-xl sm:text-2xl font-bold tracking-wide text-[#FFFDF9] leading-tight truncate">
+            <h1 class="font-heritage text-xl sm:text-2xl font-bold tracking-wide text-[#FFFDF9] group-hover:text-[#F59E0B] leading-tight truncate transition">
               AI Kathputli
             </h1>
             <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full bg-[#F59E0B]/15 border border-[#F59E0B]/55 text-[11px] font-semibold text-[#F59E0B] tabular-metric">
@@ -69,7 +73,7 @@
             Canvas 2D IK Rigging • MediaPipe 60 FPS • Local Ollama AI • by Rohit Jain
           </p>
         </div>
-      </div>
+      </a>
 
       <!-- Right Actions -->
       <div class="flex items-center gap-2.5 shrink-0">
@@ -244,13 +248,14 @@
                     : 'h-32'
               "
             >
-              <!-- Mirrored Webcam Video -->
+              <!-- Mirrored Webcam Video (always mounted & visible cleanly while active) -->
               <video
                 #webcamVideo
+                autoplay
                 playsinline
                 muted
-                class="w-full h-full object-cover -scale-x-100"
-                [class.hidden]="!handTracking.cameraActive()"
+                class="w-full h-full object-cover -scale-x-100 transition-opacity duration-200"
+                [ngClass]="handTracking.cameraActive() ? 'opacity-100' : 'opacity-0 pointer-events-none absolute inset-0'"
               ></video>
 
               <!-- 60 FPS Skeleton Overlay Canvas -->
@@ -259,12 +264,12 @@
                 width="240"
                 height="136"
                 class="absolute inset-0 w-full h-full pointer-events-none"
-                [class.hidden]="!handTracking.cameraActive()"
+                [ngClass]="handTracking.cameraActive() ? 'opacity-100' : 'opacity-0'"
               ></canvas>
 
               <!-- Static Hand Skeleton Fallback Preview -->
               @if (!handTracking.cameraActive()) {
-                <div class="flex flex-col items-center justify-center text-center px-3 py-2">
+                <div class="relative z-10 flex flex-col items-center justify-center text-center px-3 py-2">
                   <svg viewBox="0 0 120 90" class="w-20 h-14 text-[#F59E0B]/80" fill="none" stroke="currentColor" stroke-width="1.8">
                     <path d="M60 78 L60 54 M60 54 L42 36 L34 22 M60 54 L52 28 L50 14 M60 54 L64 26 L65 12 M60 54 L76 31 L81 19 M60 58 L78 52 L88 45" />
                     <g fill="#FFFDF9" stroke="none">
@@ -277,9 +282,17 @@
                       <circle cx="88" cy="45" r="2.2" />
                     </g>
                   </svg>
-                  <p class="text-[10px] text-[#C8A4B4] leading-tight">
-                    {{ handTracking.cameraError() ? 'Camera blocked — fallback skeleton' : 'Start webcam for 60 FPS hand cues' }}
+                  <p class="text-[10px] leading-tight" [ngClass]="handTracking.cameraError() ? 'text-amber-300' : 'text-[#C8A4B4]'">
+                    {{ handTracking.cameraError() || 'Start webcam for 60 FPS hand cues' }}
                   </p>
+                  @if (handTracking.insecureOriginHint()) {
+                    <a
+                      href="http://localhost:4200/"
+                      class="mt-1 px-2 py-0.5 rounded bg-[#F59E0B]/20 border border-[#F59E0B]/60 text-[9px] text-[#FDE68A] hover:bg-[#F59E0B] hover:text-[#240C14] font-semibold"
+                    >
+                      Open localhost:4200 for Camera ↗
+                    </a>
+                  }
                 </div>
               }
             </div>
@@ -745,7 +758,7 @@
   <footer class="mt-6 border-t border-[#D49A3A]/35 bg-[#17060C]/95 backdrop-blur-md">
     <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#C8A4B4]">
       <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-        <span class="font-heritage text-base font-bold text-[#FFFDF9]">AI Kathputli</span>
+        <a routerLink="/" class="font-heritage text-base font-bold text-[#FFFDF9] hover:text-[#F59E0B] transition">AI Kathputli</a>
         <span class="text-[#D49A3A]">•</span>
         <span>
           Owned &amp; Built by

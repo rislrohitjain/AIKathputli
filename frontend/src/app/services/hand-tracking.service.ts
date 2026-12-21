@@ -43,6 +43,7 @@ const HAND_CONNECTIONS: Array<[number, number]> = [
 export class HandTrackingService {
   readonly cameraActive = signal(false);
   readonly cameraError = signal<string | null>(null);
+  readonly insecureOriginHint = signal(false);
   readonly fps = signal(0);
   readonly handsDetected = signal(0);
   readonly lastDetectedCue = signal<GestureCue>("idle");
@@ -63,22 +64,39 @@ export class HandTrackingService {
       this.mediapipeReady.set(true);
       return;
     }
-    const vision = await FilesetResolver.forVisionTasks(
-      "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm"
-    );
-    this.handLandmarker = await HandLandmarker.createFromOptions(vision, {
-      baseOptions: {
-        modelAssetPath:
-          "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
-        delegate: "GPU",
-      },
-      runningMode: "VIDEO",
-      numHands: 2,
-      minHandDetectionConfidence: 0.55,
-      minHandPresenceConfidence: 0.55,
-      minTrackingConfidence: 0.55,
-    });
-    this.mediapipeReady.set(true);
+
+    const modelUrl =
+      "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
+    let vision;
+    try {
+      vision = await FilesetResolver.forVisionTasks("/mediapipe/wasm");
+    } catch {
+      vision = await FilesetResolver.forVisionTasks(
+        "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35/wasm"
+      );
+    }
+
+    for (const delegate of ["GPU", "CPU"] as const) {
+      try {
+        this.handLandmarker = await HandLandmarker.createFromOptions(vision, {
+          baseOptions: {
+            modelAssetPath: modelUrl,
+            delegate,
+          },
+          runningMode: "VIDEO",
+          numHands: 2,
+          minHandDetectionConfidence: 0.5,
+          minHandPresenceConfidence: 0.5,
+          minTrackingConfidence: 0.5,
+        });
+        this.mediapipeReady.set(true);
+        return;
+      } catch {
+        // Fallback from GPU delegate to CPU delegate cleanly
+      }
+    }
+
+    throw new Error("Hand tracking model could not initialize.");
   }
 
   async startCamera(
@@ -87,20 +105,44 @@ export class HandTrackingService {
     onCueDetected: (cue: GestureCue) => void
   ): Promise<void> {
     this.cameraError.set(null);
+    this.insecureOriginHint.set(false);
     try {
-      if (!navigator.mediaDevices?.getUserMedia) {
-        throw new Error("Webcam API not available in this browser.");
+      if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+        this.insecureOriginHint.set(!window.isSecureContext);
+        throw new Error(
+          window.isSecureContext
+            ? "Webcam API not available in this browser."
+            : "Browser blocks webcam on HTTP LAN IP — open localhost:4200 or HTTPS Vercel."
+        );
       }
 
-      this.stream = await navigator.mediaDevices.getUserMedia({
-        video: { width: 320, height: 240, frameRate: { ideal: 60 } },
-        audio: false,
-      });
+      try {
+        this.stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            width: { ideal: 640 },
+            height: { ideal: 480 },
+            frameRate: { ideal: 30, max: 60 },
+            facingMode: "user",
+          },
+          audio: false,
+        });
+      } catch (constraintErr: any) {
+        if (
+          constraintErr?.name === "OverconstrainedError" ||
+          constraintErr?.name === "ConstraintNotSatisfiedError"
+        ) {
+          this.stream = await navigator.mediaDevices.getUserMedia({
+            video: true,
+            audio: false,
+          });
+        } else {
+          throw constraintErr;
+        }
+      }
+
+      this.cameraActive.set(true);
       videoEl.srcObject = this.stream;
       await videoEl.play();
-      this.cameraActive.set(true);
-
-      await this.initModel();
 
       const renderLoop = () => {
         if (!this.cameraActive()) return;
@@ -110,12 +152,31 @@ export class HandTrackingService {
       this.fpsWindowStart = performance.now();
       this.frameCounter = 0;
       this.rafId = requestAnimationFrame(renderLoop);
+
+      // Load MediaPipe after camera preview is active so WASM load never kills webcam
+      this.initModel().catch((modelErr: any) => {
+        this.cameraError.set(
+          modelErr?.message || "Webcam active, hand tracker still loading/offline."
+        );
+      });
     } catch (err: any) {
       this.stopCamera(videoEl, canvasEl);
-      this.cameraError.set(
-        err?.message || "Camera permission blocked or unavailable — showing skeleton preview."
-      );
+      this.cameraError.set(this.formatCameraError(err));
     }
+  }
+
+  private formatCameraError(err: any): string {
+    const name = err?.name || "";
+    if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+      return "Camera permission denied — allow webcam access in browser site settings.";
+    }
+    if (name === "NotFoundError" || name === "DevicesNotFoundError") {
+      return "No webcam detected on this device.";
+    }
+    if (name === "NotReadableError" || name === "TrackStartError") {
+      return "Camera is already in use by another app (Zoom/Meet/Camera).";
+    }
+    return err?.message || "Camera unavailable — fallback skeleton preview active.";
   }
 
   stopCamera(videoEl?: HTMLVideoElement, canvasEl?: HTMLCanvasElement): void {
