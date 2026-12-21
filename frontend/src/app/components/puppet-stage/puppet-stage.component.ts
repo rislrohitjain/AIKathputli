@@ -28,7 +28,8 @@ import { HeritageStageService } from "../../services/heritage-stage.service";
   imports: [CommonModule],
   template: `
     <div
-      class="relative w-full h-[470px] md:h-[530px] rounded-2xl overflow-hidden border border-[#D49A3A]/55 shadow-card bg-[#240C14]"
+      class="relative w-full rounded-2xl overflow-hidden border border-[#D49A3A]/55 shadow-card bg-[#240C14]"
+      [ngClass]="fullscreen ? 'h-full min-h-[calc(100vh-2rem)]' : 'h-[470px] md:h-[530px]'"
     >
       <!-- 60 FPS Hardware-Accelerated Canvas 2D Stage -->
       <canvas #stageCanvas class="w-full h-full block"></canvas>
@@ -137,6 +138,7 @@ export class PuppetStageComponent implements AfterViewInit, OnChanges, OnDestroy
   @Input() fingerControl: FingerPuppetControl | null = null;
   @Input() backendRigFrame: RigFramePacket | null = null;
   @Input() lastLatencyMs: number | null = null;
+  @Input() fullscreen = false;
 
   readonly showRigOverlay = signal(false);
 
@@ -235,7 +237,7 @@ export class PuppetStageComponent implements AfterViewInit, OnChanges, OnDestroy
 
     const scaleX = canvas.width / STAGE_LOGICAL_WIDTH;
     const scaleY = canvas.height / STAGE_LOGICAL_HEIGHT;
-    const scale = Math.max(scaleX, scaleY);
+    const scale = this.fullscreen ? Math.min(scaleX, scaleY) : Math.max(scaleX, scaleY);
     const offsetX = (canvas.width - STAGE_LOGICAL_WIDTH * scale) * 0.5;
     const offsetY = (canvas.height - STAGE_LOGICAL_HEIGHT * scale) * 0.5;
     ctx.setTransform(scale, 0, 0, scale, offsetX, offsetY);
