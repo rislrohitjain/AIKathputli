@@ -104,6 +104,14 @@
 
         <button
           type="button"
+          (click)="decadeTrendsModalOpen.set(true)"
+          class="px-3 py-1.5 rounded-lg border border-amber-400/50 bg-[#4A1828]/80 hover:bg-[#5E1F34] text-xs sm:text-sm font-medium text-[#FDE68A] transition"
+        >
+          📊 1990–2030 Craze Graph
+        </button>
+
+        <button
+          type="button"
           (click)="drawerOpen.set(true)"
           class="px-3 py-1.5 rounded-lg border border-[#D49A3A]/50 bg-[#38121E]/80 hover:bg-[#4A1828] text-xs sm:text-sm font-medium text-[#FCE7F3] transition"
         >
@@ -1074,6 +1082,25 @@
 
     <!-- Contextual Active Heritage Stage Controls & Top 10 Rajasthan Heritage Stage Modes -->
     <div class="mt-6 space-y-5">
+      <!-- Decade-wise Kathputli Craze Banner + Open Graphical Popup Trigger -->
+      <div class="jaipur-glass rounded-2xl p-4 sm:p-5 border border-[#D49A3A]/50 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#F59E0B]">
+            📈 1990–2030 Heritage Analytics
+          </span>
+          <p class="text-sm sm:text-base font-medium text-[#FFFDF9] leading-relaxed">
+            यहाँ 1990 से 2030 तक कठपुतली कला के क्रेज़, दर्शकों और मुख्य माध्यमों का दशक-वार (Decade-wise) तुलनात्मक विवरण दिया गया है.
+          </p>
+        </div>
+        <button
+          type="button"
+          (click)="decadeTrendsModalOpen.set(true)"
+          class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#F59E0B] to-[#D97706] hover:brightness-110 text-[#240C14] text-xs sm:text-sm font-bold shadow-gold transition shrink-0"
+        >
+          📊 Graphical View &amp; Table (Popup)
+        </button>
+      </div>
+
       <app-stage-action-drawer
         [lastLatencyMs]="lastLatencyMs()"
         (generateScript)="generateTheatreScript($event)"
@@ -1119,6 +1146,14 @@
         <span class="px-2.5 py-1 rounded-full bg-[#38121E] border border-[#D49A3A]/40 tabular-metric text-[11px] text-[#FDE68A]">
           {{ stageConfig().display_name }} AI • {{ activeModelUsed() }}
         </span>
+        <button
+          type="button"
+          (click)="decadeTrendsModalOpen.set(true)"
+          class="px-3 py-1.5 rounded-lg border border-amber-400/50 bg-[#4A1828]/80 hover:bg-[#5E1F34] text-xs sm:text-sm font-medium text-[#FDE68A] transition"
+        >
+          📊 1990–2030 Craze Graph
+        </button>
+
         <button
           type="button"
           (click)="drawerOpen.set(true)"
@@ -1420,6 +1455,243 @@
           >
             Save &amp; Test Live Ollama
           </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- 1990–2030 Decade-wise Kathputli Craze Graphical View & Comparison Popup -->
+  @if (decadeTrendsModalOpen()) {
+    <div
+      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+      (click)="decadeTrendsModalOpen.set(false)"
+    >
+      <div
+        class="w-full max-w-5xl max-h-[90vh] bg-[#240C14] border border-[#D49A3A]/65 rounded-2xl p-5 sm:p-6 overflow-y-auto shadow-card flex flex-col gap-5"
+        (click)="$event.stopPropagation()"
+      >
+        <!-- Popup Header -->
+        <div class="flex items-start justify-between gap-3 border-b border-[#D49A3A]/35 pb-3.5">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full bg-[#F59E0B]/20 border border-[#F59E0B]/60 text-[11px] font-semibold text-[#F59E0B]">
+              Decade-Wise Graphical Evolution (1990 – 2030)
+            </span>
+            <h2 class="font-heritage text-xl sm:text-2xl font-bold text-[#FFFDF9] mt-1.5 leading-snug">
+              यहाँ 1990 से 2030 तक कठपुतली कला के क्रेज़, दर्शकों और मुख्य माध्यमों का दशक-वार (Decade-wise) तुलनात्मक विवरण दिया गया है.
+            </h2>
+          </div>
+          <button
+            type="button"
+            (click)="decadeTrendsModalOpen.set(false)"
+            class="px-3 py-1.5 rounded-lg border border-[#D49A3A]/45 text-xs text-[#FCE7F3] hover:bg-[#4A1828] shrink-0"
+          >
+            Close ✕
+          </button>
+        </div>
+
+        <!-- Graphical View: Interactive SVG Trend Curve + Bar Meters -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- Line & Area SVG Chart -->
+          <div class="lg:col-span-7 jaipur-glass rounded-xl p-4 border border-[#D49A3A]/35 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-[#F59E0B]">
+                Popularity Curve (Score / 10)
+              </h3>
+              <span class="text-[10px] text-[#C8A4B4]">Click any point to inspect era</span>
+            </div>
+
+            <svg viewBox="0 0 760 225" class="w-full h-52 overflow-visible select-none">
+              <defs>
+                <linearGradient id="crazeAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.48" />
+                  <stop offset="65%" stop-color="#D97706" stop-opacity="0.14" />
+                  <stop offset="100%" stop-color="#240C14" stop-opacity="0" />
+                </linearGradient>
+              </defs>
+
+              <!-- Horizontal Gridlines (10, 8, 6, 4, 2, 0) -->
+              <g stroke="#D49A3A" stroke-opacity="0.18" stroke-dasharray="4 4">
+                <line x1="55" y1="8" x2="725" y2="8" />
+                <line x1="55" y1="44" x2="725" y2="44" />
+                <line x1="55" y1="80" x2="725" y2="80" />
+                <line x1="55" y1="116" x2="725" y2="116" />
+                <line x1="55" y1="152" x2="725" y2="152" />
+                <line x1="55" y1="188" x2="725" y2="188" />
+              </g>
+
+              <!-- Y Axis Score Labels -->
+              <g fill="#C8A4B4" font-size="11" text-anchor="end">
+                <text x="44" y="12">10/10</text>
+                <text x="44" y="48">8/10</text>
+                <text x="44" y="84">6/10</text>
+                <text x="44" y="120">4/10</text>
+                <text x="44" y="156">2/10</text>
+                <text x="44" y="192">0</text>
+              </g>
+
+              <!-- Shaded Area Under Craze Curve (2020 dip at x=505,y=152 -> 2024 rebound at x=555,y=116) -->
+              <polygon
+                points="80,44 230,80 380,134 505,152 555,116 680,80 680,188 80,188"
+                fill="url(#crazeAreaGrad)"
+              />
+
+              <!-- Trend Polyline -->
+              <polyline
+                fill="none"
+                stroke="#F59E0B"
+                stroke-width="3.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                points="80,44 230,80 380,134 505,152 555,116 680,80"
+              />
+
+              <!-- Pandemic Dip Marker (2/10 in 2020) -->
+              <circle cx="505" cy="152" r="5" fill="#F43F5E" stroke="#FFFDF9" stroke-width="1.5" />
+              <text x="505" y="172" text-anchor="middle" fill="#FDA4AF" font-size="10">2/10 (Covid)</text>
+
+              <!-- Interactive Decade Data Nodes -->
+              @for (item of decadeTrends; track item.period) {
+                <g class="cursor-pointer" (click)="selectedDecadeIndex.set($index)">
+                  <line
+                    [attr.x1]="item.x"
+                    [attr.y1]="item.y"
+                    [attr.x2]="item.x"
+                    y2="188"
+                    [attr.stroke]="selectedDecadeIndex() === $index ? '#FDE68A' : '#D49A3A'"
+                    [attr.stroke-opacity]="selectedDecadeIndex() === $index ? 0.65 : 0.2"
+                    stroke-dasharray="3 3"
+                  />
+                  <circle
+                    [attr.cx]="item.x"
+                    [attr.cy]="item.y"
+                    [attr.r]="selectedDecadeIndex() === $index ? 11 : 7"
+                    [attr.fill]="selectedDecadeIndex() === $index ? '#F59E0B' : '#38121E'"
+                    stroke="#FFFDF9"
+                    stroke-width="2"
+                  />
+                  <text
+                    [attr.x]="item.x"
+                    [attr.y]="item.y - 14"
+                    text-anchor="middle"
+                    [attr.fill]="selectedDecadeIndex() === $index ? '#FDE68A' : '#FCE7F3'"
+                    font-size="12"
+                    font-weight="700"
+                  >
+                    {{ item.lowDipScore ? '2➔4/10' : item.score + '/10' }}
+                  </text>
+                  <text
+                    [attr.x]="item.x"
+                    y="210"
+                    text-anchor="middle"
+                    [attr.fill]="selectedDecadeIndex() === $index ? '#F59E0B' : '#C8A4B4'"
+                    font-size="11"
+                    font-weight="600"
+                  >
+                    {{ item.shortLabel }}
+                  </text>
+                </g>
+              }
+            </svg>
+          </div>
+
+          <!-- Horizontal Craze Meters + Selected Era Spotlight -->
+          <div class="lg:col-span-5 flex flex-col gap-3">
+            <div class="jaipur-glass rounded-xl p-4 border border-[#D49A3A]/35 space-y-2.5">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-[#F59E0B]">
+                Decade Craze Bar Comparison
+              </h3>
+              @for (item of decadeTrends; track item.period) {
+                <button
+                  type="button"
+                  (click)="selectedDecadeIndex.set($index)"
+                  class="w-full text-left rounded-lg px-2.5 py-1.5 border transition"
+                  [ngClass]="
+                    selectedDecadeIndex() === $index
+                      ? 'bg-[#4A1828]/85 border-[#F59E0B]'
+                      : 'bg-[#1A070D]/60 border-[#D49A3A]/20 hover:border-[#D49A3A]/55'
+                  "
+                >
+                  <div class="flex items-center justify-between text-[11px] mb-1">
+                    <span class="font-semibold text-[#FFFDF9]">{{ item.period }}</span>
+                    <span class="tabular-metric text-[#FDE68A]">
+                      {{ item.lowDipScore ? '2/10 ➔ 4/10' : item.score + '/10' }}
+                    </span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-[#17060C] overflow-hidden border border-[#D49A3A]/25">
+                    <div
+                      class="h-full rounded-full transition-all duration-300"
+                      [ngClass]="
+                        item.score >= 6
+                          ? 'bg-gradient-to-r from-[#D97706] to-[#FDE68A]'
+                          : item.lowDipScore
+                            ? 'bg-gradient-to-r from-rose-500 to-amber-400'
+                            : 'bg-gradient-to-r from-rose-700 to-rose-400'
+                      "
+                      [style.width.%]="item.score * 10"
+                    ></div>
+                  </div>
+                </button>
+              }
+            </div>
+
+            @if (decadeTrends[selectedDecadeIndex()]; as era) {
+              <div class="jaipur-glass rounded-xl p-3.5 border border-[#F59E0B]/45 space-y-1.5 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-bold text-[#F59E0B]">{{ era.period }}</span>
+                  <span class="px-2 py-0.5 rounded bg-[#38121E] text-[#FDE68A] text-[10px]">
+                    {{ era.popularity }}
+                  </span>
+                </div>
+                <p class="text-[#FFFDF9]">
+                  <strong class="text-[#FDE68A]">दर्शक:</strong> {{ era.audience }}
+                </p>
+                <p class="text-[#FCE7F3]">
+                  <strong class="text-[#FDE68A]">माध्यम:</strong> {{ era.medium }}
+                </p>
+                <p class="text-[#C8A4B4]">
+                  <strong class="text-[#FDE68A]">मुख्य कारण:</strong> {{ era.reason }}
+                </p>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Complete Decade-wise Comparison Table -->
+        <div class="jaipur-glass rounded-xl p-4 border border-[#D49A3A]/40 overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-[#D49A3A]/40 text-[#F59E0B]">
+                <th class="py-2 pr-3 font-semibold whitespace-nowrap">अवधि (वर्ष)</th>
+                <th class="py-2 pr-3 font-semibold whitespace-nowrap">क्रेज़ स्तर (Popularity)</th>
+                <th class="py-2 pr-3 font-semibold">मुख्य दर्शक वर्ग (Target Audience)</th>
+                <th class="py-2 pr-3 font-semibold">प्रचलित माध्यम और उपयोग (Medium &amp; Context)</th>
+                <th class="py-2 font-semibold">गिरावट या बदलाव का मुख्य कारण</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#D49A3A]/20">
+              @for (item of decadeTrends; track item.period) {
+                <tr
+                  (click)="selectedDecadeIndex.set($index)"
+                  class="cursor-pointer transition"
+                  [ngClass]="
+                    selectedDecadeIndex() === $index
+                      ? 'bg-[#4A1828]/80 text-[#FFFDF9]'
+                      : 'hover:bg-[#38121E]/60 text-[#FCE7F3]'
+                  "
+                >
+                  <td class="py-2.5 pr-3 font-semibold text-[#FDE68A] whitespace-nowrap align-top">
+                    {{ item.period }}
+                  </td>
+                  <td class="py-2.5 pr-3 font-medium text-[#F59E0B] whitespace-nowrap align-top">
+                    {{ item.popularity }}
+                  </td>
+                  <td class="py-2.5 pr-3 align-top">{{ item.audience }}</td>
+                  <td class="py-2.5 pr-3 align-top text-[#FCE7F3]">{{ item.medium }}</td>
+                  <td class="py-2.5 align-top text-[#C8A4B4]">{{ item.reason }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
         </div>
       </div>
     </div>

@@ -15,6 +15,78 @@ import { HeritageStageService } from "../../services/heritage-stage.service";
 import { SpeechService, StageLanguage } from "../../services/speech.service";
 import { StageWsService } from "../../services/stage-ws.service";
 
+export interface KathputliDecadeTrend {
+  period: string;
+  shortLabel: string;
+  popularity: string;
+  audience: string;
+  medium: string;
+  reason: string;
+  score: number;
+  lowDipScore?: number;
+  x: number;
+  y: number;
+}
+
+const KATHPUTLI_DECADE_TRENDS: KathputliDecadeTrend[] = [
+  {
+    period: "1990 – 1999",
+    shortLabel: "1990–99",
+    popularity: "उच्च (High - 8/10)",
+    audience: "ग्रामीण जनता, स्कूली बच्चे और शहरी परिवार",
+    medium: "गाँव के मेले, दूरदर्शन के कार्यक्रम और सरकारी जागरूकता अभियान (साक्षरता, स्वास्थ्य, पोलियो)।",
+    reason: "टीवी की शुरुआत हो चुकी थी, लेकिन लाइव लोक कला का क्रेज़ और सरकारी संरक्षण मजबूत था।",
+    score: 8,
+    x: 80,
+    y: 44,
+  },
+  {
+    period: "2000 – 2009",
+    shortLabel: "2000–09",
+    popularity: "मध्यम (Moderate - 6/10)",
+    audience: "विदेशी पर्यटक, हेरिटेज होटल के मेहमान और NGOs",
+    medium: "चोखी ढाणी (जयपुर) जैसे सांस्कृतिक गाँव, 5-स्टार होटल, और 2006 में GI टैग मिलने के बाद हस्तशिल्प बाजार।",
+    reason: "केबल टीवी और सिनेमा के विस्तार के कारण स्थानीय परिवारों का ध्यान लाइव शो से हटने लगा।",
+    score: 6,
+    x: 230,
+    y: 80,
+  },
+  {
+    period: "2010 – 2019",
+    shortLabel: "2010–19",
+    popularity: "निम्न (Low - 3/10)",
+    audience: "केवल पर्यटक और सांस्कृतिक उत्सवों के दर्शक",
+    medium: "पर्यटन स्थल, स्कूल के वार्षिक उत्सव और पारंपरिक सजावटी सामान (Souvenirs)।",
+    reason: "सस्ते स्मार्टफोन, 4G इंटरनेट, YouTube और सोशल मीडिया ने पारंपरिक मनोरंजन को लगभग हाशिए पर धकेल दिया।",
+    score: 3,
+    x: 380,
+    y: 134,
+  },
+  {
+    period: "2020 – 2024",
+    shortLabel: "2020–24",
+    popularity: "अत्यंत निम्न से पुनरुत्थान (2/10 ➔ 4/10)",
+    audience: "ऑनलाइन दर्शक, कला प्रेमी और डिजिटल क्रिएटर्स",
+    medium: "कोविड लॉकडाउन में शो पूरी तरह बंद हुए; बाद में इंस्टाग्राम रील्स और YouTube पर छोटे डिजिटल प्रयोग शुरू हुए।",
+    reason: "महामारी ने पारंपरिक आजीविका को तोड़ दिया, जिससे कलाकारों को डिजिटल प्लेटफॉर्म अपनाने पर मजबूर होना पड़ा।",
+    score: 4,
+    lowDipScore: 2,
+    x: 530,
+    y: 116,
+  },
+  {
+    period: "2025 – 2030 (अनुमानित)",
+    shortLabel: "2025–30*",
+    popularity: "नया निश क्रेज़ (Emerging Niche - 6/10)",
+    audience: "Gen-Z, टेक-प्रेमी दर्शक, एडटेक (EdTech) और हेरिटेज टूरिस्ट",
+    medium: "AI-संचालित इंटरैक्टिव कठपुतली (AI Kathputli), मेटावर्स/AR अनुभव, और आधुनिक कहानी कहने की शैली।",
+    reason: "पारंपरिक लकड़ी की कठपुतली के साथ AI, वॉयस रिकग्निशन और रियल-टाइम इंटरैक्शन जुड़ने से नई पीढ़ी की रुचि लौट रही है।",
+    score: 6,
+    x: 680,
+    y: 80,
+  },
+];
+
 const FALLBACK_QUIZZES: CulturalQuiz[] = [
   {
     id: 1,
@@ -119,9 +191,18 @@ export class GuestStageComponent implements OnInit, OnDestroy {
 
   @ViewChild("webcamVideo") webcamVideo?: ElementRef<HTMLVideoElement>;
   @ViewChild("landmarkCanvas") landmarkCanvas?: ElementRef<HTMLCanvasElement>;
+  @ViewChild("stageFullscreenWrap") stageFullscreenWrap?: ElementRef<HTMLDivElement>;
 
   private wsSub?: Subscription;
   private cueResetTimer?: ReturnType<typeof setTimeout>;
+  private readonly onFullscreenChange = () => {
+    this.isStageFullscreen.set(Boolean(document.fullscreenElement));
+  };
+  private readonly onEscapeKey = (ev: KeyboardEvent) => {
+    if (ev.key === "Escape" && this.isStageFullscreen() && !document.fullscreenElement) {
+      this.isStageFullscreen.set(false);
+    }
+  };
 
   readonly stageConfig = signal<StageConfig>({
     display_name: "Hardik",
@@ -143,6 +224,12 @@ export class GuestStageComponent implements OnInit, OnDestroy {
   readonly statusMessage = signal<string | null>(null);
   readonly drawerOpen = signal(false);
   readonly ollamaLiveModalOpen = signal(false);
+  readonly decadeTrendsModalOpen = signal(false);
+  readonly selectedDecadeIndex = signal(4);
+  readonly decadeTrends = KATHPUTLI_DECADE_TRENDS;
+  readonly fingerGuideOpen = signal(false);
+  readonly fingerGuideLang = signal<StageLanguage>("hindi");
+  readonly isStageFullscreen = signal(false);
   readonly pipMinimized = signal(false);
   readonly stageLayoutMode = signal<"pip" | "split">("pip");
 
@@ -164,6 +251,44 @@ export class GuestStageComponent implements OnInit, OnDestroy {
     }
   }
 
+  openFingerGuide(): void {
+    this.fingerGuideLang.set(this.selectedLanguage());
+    this.fingerGuideOpen.set(true);
+  }
+
+  async startCameraFromGuide(): Promise<void> {
+    this.fingerGuideOpen.set(false);
+    if (!this.handTracking.cameraActive()) {
+      await this.toggleCamera();
+    }
+  }
+
+  async toggleStageFullscreen(): Promise<void> {
+    const el = this.stageFullscreenWrap?.nativeElement;
+    if (this.isStageFullscreen()) {
+      if (document.fullscreenElement) {
+        try {
+          await document.exitFullscreen();
+        } catch {
+          // Fallback to clearing local fullscreen state
+        }
+      }
+      this.isStageFullscreen.set(false);
+      return;
+    }
+
+    if (el?.requestFullscreen) {
+      try {
+        await el.requestFullscreen();
+        this.isStageFullscreen.set(true);
+        return;
+      } catch {
+        // Fallback to CSS viewport fullscreen when browser blocks native fullscreen
+      }
+    }
+    this.isStageFullscreen.set(true);
+  }
+
   // Quiz state
   readonly currentQuizIndex = signal(0);
   readonly selectedQuizOption = signal<number | null>(null);
@@ -172,6 +297,8 @@ export class GuestStageComponent implements OnInit, OnDestroy {
   readonly waveformBars = Array.from({ length: 16 }, (_, i) => i);
 
   ngOnInit(): void {
+    document.addEventListener("fullscreenchange", this.onFullscreenChange);
+    document.addEventListener("keydown", this.onEscapeKey);
     try {
       this.liveOllamaUrl = localStorage.getItem("aikatputli_live_ollama_url") || "";
       this.liveOllamaApiKey = localStorage.getItem("aikatputli_live_ollama_api_key") || "";
@@ -215,6 +342,8 @@ export class GuestStageComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    document.removeEventListener("fullscreenchange", this.onFullscreenChange);
+    document.removeEventListener("keydown", this.onEscapeKey);
     this.wsSub?.unsubscribe();
     if (this.cueResetTimer) clearTimeout(this.cueResetTimer);
     this.handTracking.stopCamera(
