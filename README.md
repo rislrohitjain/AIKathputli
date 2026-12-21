@@ -6,9 +6,21 @@ Real-time Rajasthani digital puppet theatre powered by browser **MediaPipe Hands
 
 ## Architecture Overview
 
-- **Guest Live Stage (`/`)**: No login required. Features an ornate Makrana marble & gold Torana arch stage, animated SVG puppets (**Leheriya Sutradhar** & **Bandhani Nrityangana**), Picture-in-Picture webcam hand-landmark tracker with static skeleton fallback, gesture simulation controls (`Namaste / Pranam`, `Wave`, `Spin`, `Folk Dance`), Jaipur Heritage Quiz, Hindi/Hinglish Push-to-Talk & Web Speech TTS, and a 4-stage live telemetry pipeline.
+- **Guest Live Stage (`/`)**: No login required. Features an ornate Makrana marble & gold Torana arch stage, Canvas 2D spring-damper + 2-Bone IK puppets (**Leheriya Sutradhar** & **Bandhani Nrityangana**), Picture-in-Picture / Split-screen webcam hand-landmark tracker with static skeleton fallback, gesture simulation controls (`Namaste / Pranam`, `Wave`, `Spin`, `Folk Dance`), Top 10 Rajasthan Heritage Stage Modes, Jaipur Heritage Quiz, Hindi/Rajasthani/English Push-to-Talk & Web Speech TTS, and a 4-stage live telemetry pipeline.
 - **Admin Login (`/admin/login`)**: Jaipur Jharokha glassmorphism login card with JWT authentication (`director@aikathputli.in`).
 - **Admin Control Dashboard (`/admin/dashboard`)**: Protected control room with KPI overview, Ollama Engine Manager (model switcher, temperature slider, live SSE `POST /api/admin/ollama/pull` progress bar), Hardik Persona & System Prompt Editor, Cultural Quiz CRUD Manager, and live auto-refreshing Session & Gesture Logs.
+
+---
+
+## AI Models & Where Each Works
+
+| AI Model / Engine | Role & Working | Where in Project |
+| :--- | :--- | :--- |
+| **Ollama (`llama3.2` / `llama3.2:1b`)** | Default **Hardik** Sutradhar LLM — streams concise spoken Hindi, Rajasthani & English responses, gesture reactions, and theatre dialogue. | `backend/app/services/ollama_service.py`, `backend/app/routers/ws_stage.py`, `frontend/api/stage/chat.mjs`, Right Hardik Card |
+| **Ollama (`gemma2`, `gemma3:4b`, `qwen2.5` + Ollama Cloud catalog)** | Switchable local & cloud LLM engines configured via Admin Engine Manager or the header **Live Ollama** modal. | `frontend/src/app/pages/admin-dashboard/`, `frontend/api/ollama/models.mjs`, `StageActionDrawerComponent` |
+| **MediaPipe HandLandmarker (`@mediapipe/tasks-vision` 0.10.35 WASM)** | 60 FPS browser computer vision tracking 21 3D hand landmarks (GPU with automatic CPU fallback) for live finger-to-rassi steering and gesture cues (`namaste`, `wave`, `spin`, `folk-dance`). | `frontend/src/app/services/hand-tracking.service.ts`, bundled `/mediapipe/wasm`, Guest Stage PiP / Split Webcam Panel |
+| **Web Speech API (SpeechSynthesis TTS & SpeechRecognition STT)** | Indian voice speech output (`hi-IN` / `en-IN`) driving real-time puppet jaw lip-sync, plus Push-to-Talk voice input. | `frontend/src/app/services/speech.service.ts`, Hardik Companion Card |
+| **Web Audio FFT Analyser + 2-Bone IK Rig (`KinematicsService`)** | Real-time dholak bass/treble beat detection synced with 20 Hz backend coordinates and 2nd-order Spring-Damper + *jhatka* Canvas 2D puppet physics. | `folk-audio.service.ts`, `backend/app/services/kinematics_service.py`, `skeletal-rig.ts`, `kathputli-renderer.ts` |
 
 ---
 

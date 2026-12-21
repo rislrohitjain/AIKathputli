@@ -125,9 +125,9 @@
     <div class="flex flex-col lg:flex-row gap-5 items-stretch">
       <!-- LEFT / CENTER STAGE (65%) -->
       <section class="w-full lg:w-[65%] flex flex-col gap-4">
-        <!-- Stage View Mode Bar (PiP vs Split Screen + Minimize Camera) -->
+        <!-- Stage View Mode Bar (PiP vs Split Screen + Fullscreen + Finger Guide + Minimize Camera) -->
         <div class="flex flex-wrap items-center justify-between gap-2 px-1">
-          <div class="flex items-center gap-1.5 text-xs text-[#C8A4B4]">
+          <div class="flex flex-wrap items-center gap-1.5 text-xs text-[#C8A4B4]">
             <span>Stage View:</span>
             <button
               type="button"
@@ -153,28 +153,86 @@
             >
               ◧ Split Screen
             </button>
-          </div>
-
-          @if (stageLayoutMode() === 'pip') {
             <button
               type="button"
-              (click)="togglePipMinimized()"
-              class="px-2.5 py-1 rounded-lg border border-[#D49A3A]/45 bg-[#38121E] hover:bg-[#4A1828] text-[11px] text-[#FCE7F3] transition"
+              (click)="toggleStageFullscreen()"
+              class="px-2.5 py-1 rounded-lg border text-[11px] font-medium transition"
+              [ngClass]="
+                isStageFullscreen()
+                  ? 'bg-[#F59E0B] text-[#240C14] border-[#F59E0B] font-semibold'
+                  : 'bg-[#38121E] text-[#FCE7F3] border-[#D49A3A]/35 hover:border-[#F59E0B]'
+              "
+              title="Toggle Stage Full Screen"
             >
-              {{ pipMinimized() ? '+ Expand MediaPipe' : '— Minimize MediaPipe' }}
+              {{ isStageFullscreen() ? '⤢ Exit Full Screen' : '⛶ Full Screen' }}
             </button>
-          }
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              (click)="openFingerGuide()"
+              class="px-2.5 py-1 rounded-lg border border-[#F59E0B]/60 bg-[#F59E0B]/15 hover:bg-[#F59E0B] hover:text-[#240C14] text-[11px] font-semibold text-[#FDE68A] transition"
+            >
+              🖐️ How to Use with Fingers
+            </button>
+
+            @if (stageLayoutMode() === 'pip') {
+              <button
+                type="button"
+                (click)="togglePipMinimized()"
+                class="px-2.5 py-1 rounded-lg border border-[#D49A3A]/45 bg-[#38121E] hover:bg-[#4A1828] text-[11px] text-[#FCE7F3] transition"
+              >
+                {{ pipMinimized() ? '+ Expand MediaPipe' : '— Minimize MediaPipe' }}
+              </button>
+            }
+          </div>
         </div>
 
-        <!-- Stage + MediaPipe Wrapper (Single DOM Container for Seamless PiP <-> Split Switch) -->
+        <!-- Stage + MediaPipe Wrapper (Single DOM Container for Seamless PiP <-> Split <-> Fullscreen Switch) -->
         <div
-          [ngClass]="
+          #stageFullscreenWrap
+          [ngClass]="[
             stageLayoutMode() === 'split'
               ? 'grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch'
-              : 'relative'
-          "
+              : 'relative',
+            isStageFullscreen()
+              ? 'fixed inset-0 z-40 bg-[#17060C] p-3 sm:p-4 w-screen h-screen overflow-hidden'
+              : ''
+          ]"
         >
-          <div [ngClass]="stageLayoutMode() === 'split' ? 'md:col-span-8' : ''">
+          @if (isStageFullscreen()) {
+            <div class="absolute top-14 right-6 z-30 flex items-center gap-1.5">
+              <button
+                type="button"
+                (click)="toggleStageLayout()"
+                class="px-2.5 py-1 rounded-full jaipur-glass-elevated border border-[#D49A3A]/50 text-[11px] font-medium text-[#FCE7F3] hover:border-[#F59E0B] transition"
+              >
+                {{ stageLayoutMode() === 'split' ? '⧉ PiP Overlay' : '◧ Split Screen' }}
+              </button>
+              <button
+                type="button"
+                (click)="openFingerGuide()"
+                class="px-2.5 py-1 rounded-full jaipur-glass-elevated border border-[#F59E0B]/60 text-[11px] font-medium text-[#FDE68A] hover:bg-[#F59E0B] hover:text-[#240C14] transition"
+              >
+                🖐️ Finger Guide
+              </button>
+              <button
+                type="button"
+                (click)="toggleStageFullscreen()"
+                class="px-2.5 py-1 rounded-full bg-[#F59E0B] text-[#240C14] text-[11px] font-semibold shadow-gold hover:brightness-110 transition"
+              >
+                ✕ Exit Full Screen
+              </button>
+            </div>
+          }
+
+          <div
+            [ngClass]="[
+              stageLayoutMode() === 'split' ? 'md:col-span-8' : '',
+              isStageFullscreen() ? 'h-full' : ''
+            ]"
+          >
             <app-puppet-stage
               [activeCue]="activeCue()"
               [isSpeaking]="speech.isSpeaking()"
@@ -188,6 +246,7 @@
               [fingerControl]="handTracking.fingerControl()"
               [backendRigFrame]="ws.latestRigFrame()"
               [lastLatencyMs]="lastLatencyMs()"
+              [fullscreen]="isStageFullscreen()"
             ></app-puppet-stage>
           </div>
 
@@ -216,6 +275,14 @@
                 <span class="tabular-metric text-[#F59E0B] whitespace-nowrap">
                   {{ handTracking.cameraActive() ? handTracking.fps() + ' FPS' : 'Preview' }}
                 </span>
+                <button
+                  type="button"
+                  (click)="openFingerGuide()"
+                  class="px-1.5 py-0.5 rounded bg-[#240C14]/80 border border-[#F59E0B]/45 text-[10px] text-[#FDE68A] hover:bg-[#F59E0B] hover:text-[#240C14] font-semibold"
+                  title="How to use puppet with fingers"
+                >
+                  ?
+                </button>
                 <button
                   type="button"
                   (click)="toggleStageLayout()"
@@ -322,6 +389,272 @@
               </button>
             </div>
           </div>
+
+          <!-- How to Use Puppet with Fingers — Simple Multilingual Guide Popup (Inside Fullscreen Wrapper so it works in Fullscreen too) -->
+          @if (fingerGuideOpen()) {
+            <div
+              class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+              (click)="fingerGuideOpen.set(false)"
+            >
+              <div
+                class="w-full max-w-2xl max-h-[90vh] bg-[#240C14] border border-[#D49A3A]/65 rounded-2xl p-5 sm:p-6 overflow-y-auto shadow-card flex flex-col gap-4"
+                (click)="$event.stopPropagation()"
+              >
+                <!-- Header -->
+                <div class="flex items-start justify-between gap-3 border-b border-[#D49A3A]/30 pb-3">
+                  <div>
+                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#F59E0B]/15 border border-[#F59E0B]/50 text-[10px] uppercase tracking-wider text-[#F59E0B] font-semibold">
+                      🖐️ Finger Puppet Guide
+                    </span>
+                    <h2 class="font-heritage text-2xl sm:text-3xl font-bold text-[#FFFDF9] mt-1">
+                      @switch (fingerGuideLang()) {
+                        @case ('hindi') { उंगलियों से कठपुतली कैसे चलाएं }
+                        @case ('rajasthani') { आंगलियां सूं कठपुतली कियां चलावां }
+                        @default { How to Control Puppet with Fingers }
+                      }
+                    </h2>
+                  </div>
+                  <button
+                    type="button"
+                    (click)="fingerGuideOpen.set(false)"
+                    class="px-3 py-1.5 rounded-lg border border-[#D49A3A]/45 text-xs text-[#FCE7F3] hover:bg-[#4A1828] shrink-0"
+                  >
+                    Close ✕
+                  </button>
+                </div>
+
+                <!-- Language Tabs (Hindi / English / Rajasthani) -->
+                <div class="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    (click)="fingerGuideLang.set('hindi')"
+                    class="px-3.5 py-1.5 rounded-xl border text-xs font-semibold transition"
+                    [ngClass]="
+                      fingerGuideLang() === 'hindi'
+                        ? 'bg-[#F59E0B] text-[#240C14] border-[#F59E0B] shadow-gold'
+                        : 'bg-[#38121E] text-[#FCE7F3] border-[#D49A3A]/40 hover:border-[#F59E0B]'
+                    "
+                  >
+                    हिन्दी (Hindi)
+                  </button>
+                  <button
+                    type="button"
+                    (click)="fingerGuideLang.set('english')"
+                    class="px-3.5 py-1.5 rounded-xl border text-xs font-semibold transition"
+                    [ngClass]="
+                      fingerGuideLang() === 'english'
+                        ? 'bg-[#F59E0B] text-[#240C14] border-[#F59E0B] shadow-gold'
+                        : 'bg-[#38121E] text-[#FCE7F3] border-[#D49A3A]/40 hover:border-[#F59E0B]'
+                    "
+                  >
+                    English
+                  </button>
+                  <button
+                    type="button"
+                    (click)="fingerGuideLang.set('rajasthani')"
+                    class="px-3.5 py-1.5 rounded-xl border text-xs font-semibold transition"
+                    [ngClass]="
+                      fingerGuideLang() === 'rajasthani'
+                        ? 'bg-[#F59E0B] text-[#240C14] border-[#F59E0B] shadow-gold'
+                        : 'bg-[#38121E] text-[#FCE7F3] border-[#D49A3A]/40 hover:border-[#F59E0B]'
+                    "
+                  >
+                    राजस्थानी (Rajasthani)
+                  </button>
+                </div>
+
+                <!-- Tab Content -->
+                @switch (fingerGuideLang()) {
+                  @case ('hindi') {
+                    <div class="space-y-4 text-sm text-[#FCE7F3]">
+                      <div class="jaipur-glass rounded-xl p-4 space-y-2">
+                        <p class="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">3 आसान कदम (कैसे शुरू करें)</p>
+                        <ol class="space-y-1.5 text-xs sm:text-sm list-decimal list-inside text-[#FFFDF9]">
+                          <li>MediaPipe बॉक्स में <strong class="text-[#F59E0B]">Start Camera</strong> बटन दबाएं और कैमरा अनुमति दें।</li>
+                          <li>अपना <strong>1 या 2 हाथ</strong> कैमरे के सामने साफ रोशनी में रखें।</li>
+                          <li>उंगलियां हिलाएं — कठपुतली की रस्सी (धागे) आपकी उंगलियों के साथ नाचने लगेगी!</li>
+                        </ol>
+                      </div>
+
+                      <div>
+                        <p class="text-xs font-bold uppercase tracking-wider text-[#F59E0B] mb-2">उंगलियों के 4 मुख्य इशारे</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                          <div class="jaipur-glass rounded-xl p-3 flex items-start gap-2.5">
+                            <span class="text-2xl leading-none">☝️</span>
+                            <div>
+                              <p class="font-semibold text-[#FFFDF9]">1 उंगली ऊपर (Spin)</p>
+                              <p class="text-[#C8A4B4] mt-0.5">सिर्फ पहली उंगली उठाएं — कठपुतली गोल घूमेगी।</p>
+                            </div>
+                          </div>
+                          <div class="jaipur-glass rounded-xl p-3 flex items-start gap-2.5">
+                            <span class="text-2xl leading-none">✌️</span>
+                            <div>
+                              <p class="font-semibold text-[#FFFDF9]">2 उंगलियां ऊपर (Folk Dance)</p>
+                              <p class="text-[#C8A4B4] mt-0.5">दो उंगलियां दिखाएं — राजस्थानी घूमर नृत्य शुरू होगा।</p>
+                            </div>
+                          </div>
+                          <div class="jaipur-glass rounded-xl p-3 flex items-start gap-2.5">
+                            <span class="text-2xl leading-none">🖐️</span>
+                            <div>
+                              <p class="font-semibold text-[#FFFDF9]">4 उंगलियां खुली (Wave)</p>
+                              <p class="text-[#C8A4B4] mt-0.5">खुला हाथ दिखाएं — कठपुतली हाथ हिलाकर अभिवादन करेगी।</p>
+                            </div>
+                          </div>
+                          <div class="jaipur-glass rounded-xl p-3 flex items-start gap-2.5">
+                            <span class="text-2xl leading-none">🙏</span>
+                            <div>
+                              <p class="font-semibold text-[#FFFDF9]">मुट्ठी या दोनों हाथ पास (Namaste)</p>
+                              <p class="text-[#C8A4B4] mt-0.5">मुट्ठी बंद करें या दोनों हाथ जोड़ें — कठपुतली प्रणाम करेगी।</p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="jaipur-glass rounded-xl p-3.5 text-xs space-y-1">
+                        <p class="font-bold text-[#F59E0B]">रस्सी चलाने के आसान टिप्स:</p>
+                        <p>• <strong>हाथ दाएं-बाएं ले जाएं:</strong> कठपुतली कमर मटकाएगी।</p>
+                        <p>• <strong>हाथ ऊपर-नीचे करें:</strong> कठपुतली ऊपर उठेगी और झूमेगी।</p>
+                        <p>• <strong>तर्जनी व छोटी उंगली मोड़ें/उठाएं:</strong> कठपुतली के बाएं-दाएं हाथ की रस्सी खिंचेगी।</p>
+                      </div>
+                    </div>
+                  }
+
+                  @case ('english') {
+                    <div class="space-y-4 text-sm text-[#FCE7F3]">
+                      <div class="jaipur-glass rounded-xl p-4 space-y-2">
+                        <p class="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">3 Simple Steps to Start</p>
+                        <ol class="space-y-1.5 text-xs sm:text-sm list-decimal list-inside text-[#FFFDF9]">
+                          <li>Click <strong class="text-[#F59E0B]">Start Camera</strong> in the MediaPipe Hands box and allow webcam access.</li>
+                          <li>Hold <strong>1 or 2 hands</strong> clearly in front of your camera.</li>
+                          <li>Move your fingers — the puppet strings (<em>rassi</em>) follow your hand in real time!</li>
+                        </ol>
+                      </div>
+
+                      <div>
+                        <p class="text-xs font-bold uppercase tracking-wider text-[#F59E0B] mb-2">4 Easy Finger Gestures</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                          <div class="jaipur-glass rounded-xl p-3 flex items-start gap-2.5">
+                            <span class="text-2xl leading-none">☝️</span>
+                            <div>
+                              <p class="font-semibold text-[#FFFDF9]">1 Finger Up → Spin</p>
+                              <p class="text-[#C8A4B4] mt-0.5">Raise only your index finger to make the puppet twirl.</p>
+                            </div>
+                          </div>
+                          <div class="jaipur-glass rounded-xl p-3 flex items-start gap-2.5">
+                            <span class="text-2xl leading-none">✌️</span>
+                            <div>
+                              <p class="font-semibold text-[#FFFDF9]">2 Fingers Up → Folk Dance</p>
+                              <p class="text-[#C8A4B4] mt-0.5">Show a V / Peace sign to start the Rajasthani Ghoomar dance.</p>
+                            </div>
+                          </div>
+                          <div class="jaipur-glass rounded-xl p-3 flex items-start gap-2.5">
+                            <span class="text-2xl leading-none">🖐️</span>
+                            <div>
+                              <p class="font-semibold text-[#FFFDF9]">4 Fingers Open → Wave</p>
+                              <p class="text-[#C8A4B4] mt-0.5">Open your palm to make the puppet wave hello.</p>
+                            </div>
+                          </div>
+                          <div class="jaipur-glass rounded-xl p-3 flex items-start gap-2.5">
+                            <span class="text-2xl leading-none">🙏</span>
+                            <div>
+                              <p class="font-semibold text-[#FFFDF9]">Fist or Both Hands Together → Namaste</p>
+                              <p class="text-[#C8A4B4] mt-0.5">Close your fist or bring both hands together for a Namaste bow.</p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="jaipur-glass rounded-xl p-3.5 text-xs space-y-1">
+                        <p class="font-bold text-[#F59E0B]">Live String Control Tips:</p>
+                        <p>• <strong>Move hand Left / Right:</strong> Sways the puppet's waist and hips.</p>
+                        <p>• <strong>Move hand Up / Down:</strong> Lifts and bounces the puppet body.</p>
+                        <p>• <strong>Move index / pinky finger or use 2 hands:</strong> Pulls left and right puppet hand strings directly.</p>
+                      </div>
+                    </div>
+                  }
+
+                  @case ('rajasthani') {
+                    <div class="space-y-4 text-sm text-[#FCE7F3]">
+                      <div class="jaipur-glass rounded-xl p-4 space-y-2">
+                        <p class="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">3 सोरा पग (शुरू करण रो तरीको)</p>
+                        <ol class="space-y-1.5 text-xs sm:text-sm list-decimal list-inside text-[#FFFDF9]">
+                          <li>MediaPipe डिब्बा में <strong class="text-[#F59E0B]">Start Camera</strong> बटन दबाओ अर कैमरो चालू करो।</li>
+                          <li>कैमरा रे साम्हीं आपरो <strong>1 या 2 हाथ</strong> साफ उजाला में राखो।</li>
+                          <li>आंगलियां हिलाओ — कठपुतली री डोर (रस्सी) आपरी आंगलियां सागे नाचसी!</li>
+                        </ol>
+                      </div>
+
+                      <div>
+                        <p class="text-xs font-bold uppercase tracking-wider text-[#F59E0B] mb-2">आंगलियां रा 4 मुख्य इसारा</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                          <div class="jaipur-glass rounded-xl p-3 flex items-start gap-2.5">
+                            <span class="text-2xl leading-none">☝️</span>
+                            <div>
+                              <p class="font-semibold text-[#FFFDF9]">1 आंगली ऊंची (चक्कर / Spin)</p>
+                              <p class="text-[#C8A4B4] mt-0.5">खाली एक आंगली ऊंची करो — कठपुतली गोल घूमसी सा।</p>
+                            </div>
+                          </div>
+                          <div class="jaipur-glass rounded-xl p-3 flex items-start gap-2.5">
+                            <span class="text-2xl leading-none">✌️</span>
+                            <div>
+                              <p class="font-semibold text-[#FFFDF9]">2 आंगलियां ऊंची (घूमर नाच)</p>
+                              <p class="text-[#C8A4B4] mt-0.5">दो आंगलियां दिखाओ — राजस्थानी घूमर नाच चालू होसी।</p>
+                            </div>
+                          </div>
+                          <div class="jaipur-glass rounded-xl p-3 flex items-start gap-2.5">
+                            <span class="text-2xl leading-none">🖐️</span>
+                            <div>
+                              <p class="font-semibold text-[#FFFDF9]">4 आंगलियां खुली (हाथ हिलावणो)</p>
+                              <p class="text-[#C8A4B4] mt-0.5">खुल्लो हाथ दिखाओ — कठपुतली हाथ हिलाय ने राम-राम करसी।</p>
+                            </div>
+                          </div>
+                          <div class="jaipur-glass rounded-xl p-3 flex items-start gap-2.5">
+                            <span class="text-2xl leading-none">🙏</span>
+                            <div>
+                              <p class="font-semibold text-[#FFFDF9]">मुट्ठी या दोऊं हाथ जोड़्या (प्रणाम)</p>
+                              <p class="text-[#C8A4B4] mt-0.5">मुट्ठी बंद करो या दोऊं हाथ मिलाओ — कठपुतली खम्मा घणी करसी।</p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="jaipur-glass rounded-xl p-3.5 text-xs space-y-1">
+                        <p class="font-bold text-[#F59E0B]">डोर खींचण रा आसान गुर:</p>
+                        <p>• <strong>हाथ दाएं-बाएं ले जाओ:</strong> कठपुतली कमर मटकासी।</p>
+                        <p>• <strong>हाथ ऊपर-नीचे करो:</strong> कठपुतली उछलसी अर झूमसी।</p>
+                        <p>• <strong>आंगली अर कनिष्ठा हिलाओ (या दोऊं हाथ):</strong> कठपुतली रा दोऊं हाथां री रस्सी सीधी चालसी।</p>
+                      </div>
+                    </div>
+                  }
+                }
+
+                <!-- Footer -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#D49A3A]/30">
+                  <span class="text-[11px] text-[#C8A4B4]">
+                    Tip: Works best with good front lighting on your hands.
+                  </span>
+                  <div class="flex items-center gap-2">
+                    @if (!handTracking.cameraActive()) {
+                      <button
+                        type="button"
+                        (click)="startCameraFromGuide()"
+                        class="px-4 py-2 rounded-xl bg-gradient-to-r from-[#F59E0B] to-[#D97706] text-[#240C14] text-xs font-bold shadow-gold hover:brightness-110 transition"
+                      >
+                        📷 Start Camera Now
+                      </button>
+                    }
+                    <button
+                      type="button"
+                      (click)="fingerGuideOpen.set(false)"
+                      class="px-4 py-2 rounded-xl border border-[#D49A3A]/45 bg-[#38121E] hover:bg-[#4A1828] text-xs font-medium text-[#FCE7F3] transition"
+                    >
+                      Got it
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
         </div>
 
         <!-- 2-Line Simple Hindi Heritage & Finger-Gesture Guide -->
@@ -893,11 +1226,91 @@
             <p class="text-xs text-[#C8A4B4] leading-relaxed">
               Python <code class="text-[#FFFDF9]">KinematicsService</code> streams 20 Hz joint coordinates (<code class="text-[#FFFDF9]">rig_frame</code>) into an Angular <strong class="text-[#FFFDF9]">2nd-order Spring-Damper + 2-Bone IK</strong> skeletal rig rendered in Canvas 2D with kamar, hip rock, eye gaze &amp; cloth inertia, backed by PostgreSQL telemetry.
             </p>
-            <div class="flex flex-wrap gap-1.5 pt-1 text-[10px] tabular-metric">
-              <span class="px-2 py-0.5 rounded bg-[#38121E] border border-[#D49A3A]/35 text-[#FCE7F3]">FastAPI WS /ws/stage</span>
-              <span class="px-2 py-0.5 rounded bg-[#38121E] border border-[#D49A3A]/35 text-[#FCE7F3]">2-Bone IK + Springs</span>
-              <span class="px-2 py-0.5 rounded bg-[#38121E] border border-[#D49A3A]/35 text-[#FCE7F3]">PostgreSQL</span>
+              <div class="flex flex-wrap gap-1.5 pt-1 text-[10px] tabular-metric">
+                <span class="px-2 py-0.5 rounded bg-[#38121E] border border-[#D49A3A]/35 text-[#FCE7F3]">FastAPI WS /ws/stage</span>
+                <span class="px-2 py-0.5 rounded bg-[#38121E] border border-[#D49A3A]/35 text-[#FCE7F3]">2-Bone IK + Springs</span>
+                <span class="px-2 py-0.5 rounded bg-[#38121E] border border-[#D49A3A]/35 text-[#FCE7F3]">PostgreSQL</span>
+              </div>
             </div>
+          </div>
+
+        <!-- Complete AI Model Inventory & Where Each Works -->
+        <div class="jaipur-glass rounded-xl p-4 space-y-2.5 border border-[#D49A3A]/40">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-heritage text-lg font-bold text-[#F59E0B]">
+              📋 AI Models &amp; Where Each Works in This Project
+            </h3>
+            <span class="tabular-metric text-[10px] px-2 py-0.5 rounded bg-[#240C14] border border-[#D49A3A]/35 text-[#C8A4B4]">
+              End-to-End Pipeline
+            </span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-[11px]">
+              <thead>
+                <tr class="border-b border-[#D49A3A]/35 text-[#FDE68A]">
+                  <th class="py-1.5 pr-3 font-semibold">AI Model / Engine</th>
+                  <th class="py-1.5 pr-3 font-semibold">Type &amp; Working</th>
+                  <th class="py-1.5 font-semibold">Where It Works in Project</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#D49A3A]/15 text-[#FCE7F3]">
+                <tr>
+                  <td class="py-2 pr-3 font-semibold text-[#F59E0B] whitespace-nowrap">
+                    Ollama: llama3.2 / llama3.2:1b
+                  </td>
+                  <td class="py-2 pr-3 text-[#C8A4B4]">
+                    Default Hardik Sutradhar LLM — streams crisp Hindi, Rajasthani &amp; English dialogue, gesture reactions, and theatre scripts.
+                  </td>
+                  <td class="py-2 tabular-metric text-[10px] text-[#FFFDF9]">
+                    backend/app/services/ollama_service.py, ws_stage.py, frontend/api/stage/chat.mjs, Right Hardik Card
+                  </td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3 font-semibold text-[#F59E0B] whitespace-nowrap">
+                    Ollama: gemma2 / gemma3:4b / qwen2.5
+                  </td>
+                  <td class="py-2 pr-3 text-[#C8A4B4]">
+                    Switchable local or Ollama Cloud models (Admin Dashboard selector, live pull, or Vercel 🔌 Ollama Live selector).
+                  </td>
+                  <td class="py-2 tabular-metric text-[10px] text-[#FFFDF9]">
+                    Admin Dashboard (/admin/dashboard), frontend/api/ollama/models.mjs, JKK &amp; Mehrangarh Stage Drawer
+                  </td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3 font-semibold text-[#F59E0B] whitespace-nowrap">
+                    MediaPipe HandLandmarker (WASM)
+                  </td>
+                  <td class="py-2 pr-3 text-[#C8A4B4]">
+                    Browser computer vision (21 landmarks/hand at 60 FPS, GPU→CPU fallback) — drives finger-to-rassi steering &amp; cues (namaste, wave, spin, folk-dance).
+                  </td>
+                  <td class="py-2 tabular-metric text-[10px] text-[#FFFDF9]">
+                    hand-tracking.service.ts, /mediapipe/wasm, PiP &amp; Split Webcam Panel
+                  </td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3 font-semibold text-[#F59E0B] whitespace-nowrap">
+                    Web Speech API (TTS + STT)
+                  </td>
+                  <td class="py-2 pr-3 text-[#C8A4B4]">
+                    Indian Hindi/English voice output (hi-IN / en-IN) driving Hardik lip-sync &amp; Push-to-Talk microphone speech input.
+                  </td>
+                  <td class="py-2 tabular-metric text-[10px] text-[#FFFDF9]">
+                    speech.service.ts, Hardik Voice &amp; Mute Controls, Push-to-Talk Button
+                  </td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3 font-semibold text-[#F59E0B] whitespace-nowrap">
+                    Web Audio FFT + 2-Bone IK Rig
+                  </td>
+                  <td class="py-2 pr-3 text-[#C8A4B4]">
+                    Real-time dholak bass/treble beat detection synced with Python KinematicsService (20 Hz) + 2nd-order Spring-Damper &amp; jhatka puppet physics.
+                  </td>
+                  <td class="py-2 tabular-metric text-[10px] text-[#FFFDF9]">
+                    folk-audio.service.ts, kinematics_service.py, skeletal-rig.ts, kathputli-renderer.ts
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </div>
 
